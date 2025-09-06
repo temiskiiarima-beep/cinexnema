@@ -118,6 +118,7 @@ export const registerSubscriberSupabase = async (
     let newUser: any = null;
     let wroteUsers = false;
     let wroteCine = false;
+    let wroteDados = false;
 
     if (sb) {
       // users: update-if-exists, else insert
@@ -155,6 +156,24 @@ export const registerSubscriberSupabase = async (
         wroteUsers = true;
       } catch (e) {
         console.warn('⚠️ Falha ao gravar em users:', (e as any)?.message || e);
+      }
+
+      // dados_assinantes: criar/atualizar status pendente
+      try {
+        const nowIso = new Date().toISOString();
+        const body: any = {
+          user_id: (newUser?.id || authUser?.id || null),
+          email: emailNorm,
+          status: 'pending',
+          plano: plan,
+          criado_em: nowIso,
+          atualizado_em: nowIso,
+        };
+        // upsert by email
+        await sb.from('dados_assinantes').upsert(body, { onConflict: 'email' });
+        wroteDados = true;
+      } catch (e) {
+        console.warn('⚠️ Falha ao gravar em dados_assinantes:', (e as any)?.message || e);
       }
 
       // CineXnema: update-if-exists, else insert
@@ -644,6 +663,27 @@ export const activateSubscriptionSupabase = async (
           subscriptionEnd: subscriptionEnd.toISOString(),
         })
         .eq('user_id', userId);
+    } catch {}
+
+    // Registrar/atualizar em dados_assinantes com datas
+    try {
+      const { data: userRow } = await sb.from('users').select('email').eq('id', userId).maybeSingle();
+      const email = userRow?.email;
+      const row: any = {
+        user_id: userId,
+        email,
+        status: 'active',
+        plano: plan,
+        inicio: nowIso,
+        termino: subscriptionEnd.toISOString(),
+        atualizado_em: nowIso,
+      };
+      // Upsert by user_id or email
+      if (email) {
+        await sb.from('dados_assinantes').upsert(row, { onConflict: 'email' });
+      } else {
+        await sb.from('dados_assinantes').upsert(row, { onConflict: 'user_id' });
+      }
     } catch {}
 
     if (updateError) {
