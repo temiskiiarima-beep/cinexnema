@@ -17,14 +17,14 @@ export async function insertCinexnema(row: CinexnemaRow) {
     created_at: new Date().toISOString(),
   } as CinexnemaRow;
 
-  const { data, error } = await supabase.from("Cinexnema").insert([payload]).select();
+  const { data, error } = await supabase.from("CineXnema").insert([payload]).select();
   if (error) throw error;
   return data;
 }
 
 export async function listCinexnema(limit = 10, offset = 0) {
   const { data, error } = await supabase
-    .from("Cinexnema")
+    .from("CineXnema")
     .select("*")
     .range(offset, offset + limit - 1);
   if (error) throw error;
