@@ -76,7 +76,7 @@ export function PaymentGate({
             description || "Este vídeo está disponível apenas para assinantes",
           badge: "Premium",
           buttonText: "Assinar para Assistir",
-          buttonAction: () => navigate("/payments?plan=monthly"),
+          buttonAction: () => navigate("/pricing?plan=monthly"),
         };
 
       case "series":
@@ -87,7 +87,7 @@ export function PaymentGate({
             description || "Conteúdo exclusivo para assinantes premium",
           badge: "Exclusivo",
           buttonText: "Assinar Agora",
-          buttonAction: () => navigate("/payments?plan=yearly"),
+          buttonAction: () => navigate("/pricing?plan=yearly"),
         };
 
       default:
@@ -229,7 +229,7 @@ export function InlinePaymentGate({
     if (contentType === "creator") {
       navigate("/creator-login");
     } else {
-      navigate("/payments?plan=monthly");
+      navigate("/pricing?plan=monthly");
     }
   };
 
