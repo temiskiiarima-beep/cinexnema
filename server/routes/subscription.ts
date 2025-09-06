@@ -154,6 +154,8 @@ export const cancelSubscription = async (
   }
 };
 
+import { getSupabaseAdmin } from "../utils/supabaseClient";
+
 export const getSubscriptionStatus = async (
   req: AuthenticatedRequest,
   res: Response,
@@ -163,6 +165,38 @@ export const getSubscriptionStatus = async (
 
     if (!userId) {
       return res.status(401).json({ message: "Usuário não autenticado" });
+    }
+
+    // Primeiro, tentar obter status via Supabase
+    try {
+      const sb = getSupabaseAdmin();
+      const { data: userRow } = await sb
+        .from("users")
+        .select("id, email, is_premium, subscription_status, subscription_end, subscription_plan")
+        .eq("id", userId)
+        .maybeSingle();
+
+      // Buscar última assinatura
+      const { data: subRow } = await sb
+        .from("subscriptions")
+        .select("id, status, plan, started_at, ends_at, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const end = userRow?.subscription_end ? new Date(userRow.subscription_end) : (subRow?.ends_at ? new Date(subRow.ends_at) : null);
+      const notExpired = !end || end.getTime() > Date.now();
+      const activeFlag = String(userRow?.subscription_status || "").toLowerCase() === "active";
+      const isActive = Boolean(userRow?.is_premium) && activeFlag && notExpired;
+
+      return res.json({
+        subscription: subRow || null,
+        isActive,
+        hasAccess: isActive,
+      });
+    } catch (e) {
+      // fallback local
     }
 
     const user = await User.findById(userId);
