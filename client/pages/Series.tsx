@@ -13,7 +13,7 @@ export default function Series() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   // Dados das séries da plataforma
-  const seriesList = [
+  const baseSeriesList = [
     {
       id: 1,
       title: "Between Heaven and Hell",
