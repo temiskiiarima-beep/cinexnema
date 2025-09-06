@@ -208,14 +208,6 @@ export default function LoginSelect() {
               Criar Conta Assinante
             </Button>
 
-            <Button
-              variant="outline"
-              onClick={() => navigate("/login")}
-              className="flex items-center gap-2 px-6"
-            >
-              <ArrowRight className="w-4 h-4" />
-              Login Geral
-            </Button>
 
             <Button
               variant="outline"
