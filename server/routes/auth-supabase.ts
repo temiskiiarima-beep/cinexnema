@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 // Importar cliente Supabase do lado servidor
 import { createClient } from "@supabase/supabase-js";
 
-// Configuração do Supabase
+// Configuraç��o do Supabase
 import appConfig from "../../config";
 const supabaseUrl = appConfig.supabase.url;
 const supabaseServiceKey = appConfig.supabase.serviceRoleKey;
@@ -562,15 +562,17 @@ export const activateSubscriptionSupabase = async (
     }
 
     // Atualizar usuário no Supabase
-    const { data: updatedUser, error: updateError } = await getSupabase()
+    const sb = getSupabase();
+    const nowIso = new Date().toISOString();
+    const { data: updatedUser, error: updateError } = await sb
       .from("users")
       .update({
         is_premium: true,
         subscription_status: "active",
         subscription_plan: plan,
-        subscription_start: new Date().toISOString(),
+        subscription_start: nowIso,
         subscription_end: subscriptionEnd.toISOString(),
-        updated_at: new Date().toISOString(),
+        updated_at: nowIso,
       })
       .eq("id", userId)
       .select()
@@ -602,9 +604,32 @@ export const activateSubscriptionSupabase = async (
       });
     }
 
+    // Finalizar assinaturas anteriores e registrar nova assinatura
+    try {
+      // Encerrar qualquer assinatura ativa existente
+      await sb
+        .from("subscriptions")
+        .update({ status: "expired", ended_at: nowIso })
+        .eq("user_id", userId)
+        .eq("status", "active");
+
+      // Registrar nova assinatura
+      await sb.from("subscriptions").insert([
+        {
+          user_id: userId,
+          status: "active",
+          plan: plan,
+          started_at: nowIso,
+          ends_at: subscriptionEnd.toISOString(),
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+      ]);
+    } catch {}
+
     // Registrar pagamento se fornecido
     if (paymentId) {
-      await getSupabase().from("payments").insert([
+      await sb.from("payments").insert([
         {
           user_id: userId,
           amount: plan === "monthly" ? 19.9 : plan === "yearly" ? 199.9 : 499.9,
@@ -613,7 +638,7 @@ export const activateSubscriptionSupabase = async (
           status: "completed",
           payment_method: "credit_card",
           transaction_id: paymentId,
-          created_at: new Date().toISOString(),
+          created_at: nowIso,
         },
       ]);
     }
