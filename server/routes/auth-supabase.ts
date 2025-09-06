@@ -83,10 +83,11 @@ export const registerSubscriberSupabase = async (
       if (signUp.error && !signUp.data?.user) {
         // If already exists, try sign-in to fetch user id
         const signIn = await sbAnon.auth.signInWithPassword({ email: emailNorm, password });
-        if (signIn.error || !signIn.data?.user) {
-          return res.status(409).json({ success: false, message: 'Este email já está cadastrado' });
+        if (signIn && signIn.data?.user) {
+          authUser = signIn.data.user;
+        } else {
+          // Prosseguir sem authUser; perfil será criado/atualizado pela tabela users (onConflict: email)
         }
-        authUser = signIn.data.user;
       } else {
         authUser = signUp.data?.user;
       }
