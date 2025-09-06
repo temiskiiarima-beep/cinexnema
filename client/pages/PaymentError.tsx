@@ -65,7 +65,7 @@ export default function PaymentError() {
       : external_reference?.includes("yearly")
         ? "yearly"
         : "monthly";
-    navigate(`/payments?plan=${planFromRef}`);
+    navigate(`/pricing?plan=${planFromRef}`);
   };
 
   const handleContact = () => {
@@ -148,7 +148,7 @@ export default function PaymentError() {
                 </div>
               )}
 
-              {/* Possíveis Soluções */}
+              {/* Possíveis Solu��ões */}
               <div className="space-y-4">
                 <h3 className="font-semibold text-white">
                   O que você pode fazer:
