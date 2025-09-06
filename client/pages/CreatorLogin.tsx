@@ -349,26 +349,26 @@ export default function CreatorLogin() {
         </Card>
 
         {/* Revenue Info */}
-        <Card className="border-green-200 dark:border-green-800 bg-gradient-to-r from-green-50/80 to-emerald-50/80 dark:from-green-950/50 dark:to-emerald-950/50">
+        <Card className="bg-xnema-dark/60 border border-gray-700">
           <CardContent className="p-5">
-            <div className="text-center space-y-3">
-              <div className="flex items-center justify-center gap-2">
-                <Target className="w-6 h-6 text-green-600" />
-                <Users className="w-6 h-6 text-emerald-600" />
+            <div className="text-center space-y-4">
+              <div className="flex items-center justify-center gap-3">
+                <Target className="w-6 h-6 text-white/70" />
+                <Users className="w-6 h-6 text-white/70" />
               </div>
               <div>
-                <p className="text-sm font-bold text-green-800 dark:text-green-200">
+                <p className="text-sm font-bold text-foreground">
                   Comece a Faturar Hoje
                 </p>
-                <p className="text-xs text-green-700 dark:text-green-300">
+                <p className="text-xs text-muted-foreground">
                   Upload gratuito • Sem taxa de entrada • Pagamento automático
                 </p>
               </div>
-              <div className="flex items-center justify-center gap-4 text-xs">
-                <Badge className="bg-green-100 text-green-800 border-green-300">
+              <div className="flex items-center justify-center gap-3 text-xs">
+                <Badge className="bg-white/10 text-white border-white/20">
                   Setup R$ 0
                 </Badge>
-                <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">
+                <Badge className="bg-white/10 text-white border-white/20">
                   Início Imediato
                 </Badge>
               </div>
