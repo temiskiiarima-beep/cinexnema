@@ -208,27 +208,39 @@ export default function Pricing() {
                   Assinar Mensal
                 </Button>
               </div>
-              <div className="p-4 rounded-2xl border border-cinexnema-accent ring-4 ring-cinexnema-accent/40 bg-neutral-900/70 shadow-[0_0_40px_rgba(255,90,0,0.35)] scale-105 text-left">
-                <div className="text-neutral-400 text-sm mb-1">Plano Anual</div>
-                <div className="text-4xl font-extrabold text-white mb-2">R$ 199,00 <span className="text-base text-neutral-400 font-medium">/ano</span></div>
-                <div className="text-xs text-green-400 mb-3">Economize 16% • 7 dias grátis</div>
-                <ul className="space-y-2 mb-4">
-                  {[
-                    "Tudo do plano Mensal",
-                    "Até 5 telas vinculadas (um único login)",
-                    "Download para assistir offline",
-                    "Suporte prioritário",
-                    "Acesso antecipado a novos lançamentos",
-                  ].map((b) => (
-                    <li key={b} className="flex items-center gap-2 text-sm text-neutral-300">
-                      <Check className="w-4 h-4 text-green-500" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button onClick={() => handleSubscribe("yearly")} className="w-full bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight hover:from-cinexnema-highlight hover:to-cinexnema-accent text-black font-bold py-4 rounded-full text-lg transition-all hover:-translate-y-1 shadow-[0_0_26px_rgba(255,90,0,0.45)] hover:shadow-[0_0_40px_rgba(255,156,26,0.6)]">
-                  Assinar Anual 🔥
-                </Button>
+              <div className="relative p-5 md:p-6 rounded-3xl border border-cinexnema-accent/60 ring-8 ring-cinexnema-accent/40 bg-neutral-900/70 backdrop-blur-xl shadow-[0_0_60px_rgba(255,140,0,0.45)] md:scale-110 text-left overflow-hidden">
+                <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-cinexnema-accent to-cinexnema-highlight opacity-20 blur-3xl rounded-full"></div>
+                <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 bg-gradient-to-tr from-cinexnema-highlight to-cinexnema-accent opacity-20 blur-3xl rounded-full"></div>
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div className="absolute -inset-y-40 -left-1/2 w-1/2 rotate-12 bg-gradient-to-b from-white/10 via-white/5 to-transparent animate-[sheen_3s_ease-in-out_infinite]"></div>
+                </div>
+                <div className="relative">
+                  <div className="text-neutral-400 text-sm mb-1">Plano Anual</div>
+                  <div className="text-5xl font-extrabold text-white mb-2 tracking-tight">R$ 199,00 <span className="text-base text-neutral-400 font-medium">/ano</span></div>
+                  <div className="inline-flex items-center gap-2 text-xs text-green-400 mb-4 bg-green-500/10 px-3 py-1 rounded-full">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+                    Economize 16% • 7 dias grátis
+                  </div>
+                  <ul className="space-y-2 mb-6">
+                    {[
+                      "Tudo do plano Mensal",
+                      "Até 5 telas vinculadas (um único login)",
+                      "Download para assistir offline",
+                      "Suporte prioritário",
+                      "Acesso antecipado a novos lançamentos",
+                      "Primeiro mês incluído",
+                    ].map((b) => (
+                      <li key={b} className="flex items-center gap-2 text-sm text-neutral-300">
+                        <Check className="w-4 h-4 text-green-500" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button onClick={() => handleSubscribe("yearly")} className="relative w-full bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight text-black font-bold py-4 rounded-full text-lg transition-all hover:-translate-y-1 shadow-[0_0_30px_rgba(255,140,0,0.55)] hover:shadow-[0_0_60px_rgba(255,156,26,0.7)]">
+                    <span className="relative z-10">Assinar Anual 🔥</span>
+                    <span className="pointer-events-none absolute inset-0 rounded-full bg-white/20 mix-blend-overlay opacity-0 hover:opacity-100 transition-opacity"></span>
+                  </Button>
+                </div>
               </div>
               <div className="p-4 rounded-2xl border border-neutral-800 bg-neutral-900/70 text-left">
                 <div className="text-neutral-400 text-sm mb-1">Plano Família</div>
