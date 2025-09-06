@@ -228,100 +228,72 @@ export default function Series() {
           <div className="relative z-10 h-full flex items-center">
             <div className="container mx-auto px-8">
               <div className="max-w-4xl">
-                {/* Series Info */}
+                {/* Series/Ad Info */}
                 <div className="mb-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <Badge className="bg-xnema-orange text-black px-3 py-1">
-                      SÉRIE XNEMA
-                    </Badge>
-                    {currentSeries.isExclusive && (
-                      <Badge className="bg-gradient-to-r from-xnema-purple to-xnema-orange text-white px-3 py-1">
-                        EXCLUSIVO
-                      </Badge>
-                    )}
-                    <Badge className={`${getStatusColor(currentSeries.status)} text-white px-3 py-1`}>
-                      {currentSeries.status}
-                    </Badge>
-                  </div>
-
-                  <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                    {currentSeries.title}
-                  </h1>
-
-                  <div className="flex items-center gap-6 text-lg mb-6">
-                    <div className="flex items-center gap-2">
-                      <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
-                      <span className="font-semibold">{currentSeries.rating}</span>
-                    </div>
-                    <span>{currentSeries.genre}</span>
-                    <span>{currentSeries.releaseYear}</span>
-                    <span>{currentSeries.seasons} temporadas</span>
-                    <span>{currentSeries.episodes} episódios</span>
-                  </div>
-
-                  <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">
-                    {currentSeries.description}
-                  </p>
-
-                  <div className="flex items-center gap-4 mb-8">
-                    <Button
-                      size="lg"
-                      className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4"
-                      asChild
-                    >
-                      <Link to={`/series/${currentSeries.id}`}>
-                        <div className="flex items-center">
-                          <Info className="w-6 h-6 mr-2" />
-                          Ver Detalhes
+                  {currentSeries.type === 'ad' ? (
+                    <>
+                      <div className="flex items-center gap-4 mb-4">
+                        <Badge className="bg-white/20 text-white px-3 py-1">Anúncio</Badge>
+                      </div>
+                      <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                        {currentSeries.title}
+                      </h1>
+                      <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">
+                        {currentSeries.description}
+                      </p>
+                      <div className="flex items-center gap-4 mb-8">
+                        <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
+                          <Link to="/login-select">Cadastro de Criadores</Link>
+                        </Button>
+                        <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
+                          <Link to="/register">Torne-se Assinante</Link>
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-4 mb-4">
+                        <Badge className="bg-xnema-orange text-black px-3 py-1">SÉRIE XNEMA</Badge>
+                        {currentSeries.isExclusive && (
+                          <Badge className="bg-gradient-to-r from-xnema-purple to-xnema-orange text-white px-3 py-1">EXCLUSIVO</Badge>
+                        )}
+                        <Badge className={`${getStatusColor(currentSeries.status)} text-white px-3 py-1`}>{currentSeries.status}</Badge>
+                      </div>
+                      <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">{currentSeries.title}</h1>
+                      <div className="flex items-center gap-6 text-lg mb-6">
+                        <div className="flex items-center gap-2">
+                          <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                          <span className="font-semibold">{currentSeries.rating}</span>
                         </div>
-                      </Link>
-                    </Button>
-
-                    {currentSeries.isAvailable && user ? (
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4"
-                        asChild
-                      >
-                        <Link to="/between-heaven-hell">
-                          <div className="flex items-center">
-                            <Play className="w-6 h-6 mr-2" />
-                            Assistir Agora
-                          </div>
-                        </Link>
-                      </Button>
-                    ) : (
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4"
-                        asChild
-                      >
-                        <Link to="/register">
-                          <div className="flex items-center">
-                            <Eye className="w-6 h-6 mr-2" />
-                            {currentSeries.isAvailable ? 'Criar Conta' : 'Notificar Lançamento'}
-                          </div>
-                        </Link>
-                      </Button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-6 text-sm text-gray-400">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4" />
-                      <span>{currentSeries.views} visualizações</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      <span>Lançamento: {currentSeries.releaseYear}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      <span>~45min por episódio</span>
-                    </div>
-                  </div>
+                        <span>{currentSeries.genre}</span>
+                        <span>{currentSeries.releaseYear}</span>
+                        <span>{currentSeries.seasons} temporadas</span>
+                        <span>{currentSeries.episodes} episódios</span>
+                      </div>
+                      <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">{currentSeries.description}</p>
+                      <div className="flex items-center gap-4 mb-8">
+                        <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
+                          <Link to={`/series/${currentSeries.id}`}>
+                            <div className="flex items-center"><Info className="w-6 h-6 mr-2" />Ver Detalhes</div>
+                          </Link>
+                        </Button>
+                        {currentSeries.isAvailable && user ? (
+                          <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
+                            <Link to="/between-heaven-hell"><div className="flex items-center"><Play className="w-6 h-6 mr-2" />Assistir Agora</div></Link>
+                          </Button>
+                        ) : (
+                          <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
+                            <Link to="/register"><div className="flex items-center"><Eye className="w-6 h-6 mr-2" />{currentSeries.isAvailable ? 'Criar Conta' : 'Notificar Lançamento'}</div></Link>
+                          </Button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-6 text-sm text-gray-400">
+                        <div className="flex items-center gap-2"><Eye className="w-4 h-4" /><span>{currentSeries.views} visualizações</span></div>
+                        <div className="flex items-center gap-2"><Calendar className="w-4 h-4" /><span>Lançamento: {currentSeries.releaseYear}</span></div>
+                        <div className="flex items-center gap-2"><Clock className="w-4 h-4" /><span>~45min por episódio</span></div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
