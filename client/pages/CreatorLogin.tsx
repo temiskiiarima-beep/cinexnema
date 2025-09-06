@@ -318,19 +318,19 @@ export default function CreatorLogin() {
                 Oportunidade de Monetização
               </h3>
               <div className="grid grid-cols-2 gap-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+                <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-xnema-orange" />
                   <span>70% da receita é sua</span>
                 </div>
-                <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+                <div className="flex items-center gap-2">
                   <Zap className="w-4 h-4 text-xnema-purple" />
                   <span>3 meses 100% seus</span>
                 </div>
-                <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+                <div className="flex items-center gap-2">
                   <Upload className="w-4 h-4 text-xnema-orange" />
                   <span>Upload ilimitado 4K</span>
                 </div>
-                <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+                <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-xnema-purple" />
                   <span>Analytics detalhados</span>
                 </div>
