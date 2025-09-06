@@ -626,7 +626,6 @@ export function createServer() {
   const {
     authRole,
     authSubscriber,
-    authCreator,
     authAdmin,
     requirePremium,
     requireApprovedCreator,
