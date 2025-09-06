@@ -353,13 +353,33 @@ export default function Series() {
               Todas as <span className="text-xnema-orange">Séries XNEMA</span>
             </h2>
 
-            <div className="grid gap-8">
-              <div className="rounded-xl border border-dashed border-gray-700 bg-xnema-dark/40 p-12 text-center">
-                <h3 className="text-2xl font-semibold mb-2">Área para conteúdos de Criadores</h3>
-                <p className="text-gray-400 max-w-2xl mx-auto">
-                  Assim que os conteúdos enviados pelos criadores forem aprovados pelo Admin, eles aparecerão automaticamente aqui.
-                </p>
-              </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              <Card className="bg-gradient-to-br from-xnema-purple/20 to-xnema-orange/20 border-gray-700 p-8 text-center">
+                <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-black/30 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 text-xnema-orange fill-current"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h14V5H5zm3 2h2v2H8V7zm3 0h2v2h-2V7zm3 0h2v2h-2V7z"/></svg>
+                </div>
+                <h3 className="text-2xl font-semibold mb-2">Seu filme aqui</h3>
+                <p className="text-gray-300 mb-6">Divulgue seu longa ou curta na XNEMA. Aprovado pelo Admin, aparece em destaque para toda a base.</p>
+                <Button asChild className="bg-xnema-orange text-black hover:bg-xnema-orange/90"><Link to="/become-creator">Enviar projeto</Link></Button>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-xnema-orange/15 to-xnema-purple/15 border-gray-700 p-8 text-center">
+                <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-black/30 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 text-xnema-orange fill-current"><path d="M3 4h18v2H3V4zm0 4h12v2H3V8zm0 4h18v2H3v-2zm0 4h12v2H3v-2z"/></svg>
+                </div>
+                <h3 className="text-2xl font-semibold mb-2">Seu seriado aqui</h3>
+                <p className="text-gray-300 mb-6">Traga sua série original. Temporadas e episódios organizados com analytics e monetização.</p>
+                <Button asChild variant="outline" className="border-xnema-orange text-white hover:bg-white hover:text-black"><Link to="/become-creator">Propor série</Link></Button>
+              </Card>
+
+              <Card className="bg-xnema-dark/60 border-dashed border-2 border-gray-700 p-8 text-center">
+                <h3 className="text-2xl font-semibold mb-2">Torne-se um criador</h3>
+                <p className="text-gray-300 mb-6">Publique na plataforma, acompanhe desempenho e receba por visualizações. Comece em minutos.</p>
+                <div className="flex items-center justify-center gap-3">
+                  <Button asChild className="bg-xnema-orange text-black hover:bg-xnema-orange/90"><Link to="/become-creator">Seja Criador</Link></Button>
+                  <Button asChild variant="outline" className="border-white text-white hover:bg-white hover:text-black"><Link to="/creator-terms">Política do Criador</Link></Button>
+                </div>
+              </Card>
             </div>
           </div>
         </section>
