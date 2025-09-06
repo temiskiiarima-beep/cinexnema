@@ -212,6 +212,34 @@ export const registerSubscriberSupabase = async (
       } catch (e) {
         console.warn('⚠️ Falha ao gravar em CineXnema:', (e as any)?.message || e);
       }
+
+      // subscriptions/assinaturas: criar/atualizar como pendente
+      try {
+        const nowIso = new Date().toISOString();
+        const subBody: any = {
+          user_id: (newUser?.id || authUser?.id || null),
+          status: 'pending',
+          plan: plan,
+          started_at: nowIso,
+          updated_at: nowIso,
+        };
+        await sb.from('subscriptions').upsert(subBody, { onConflict: 'user_id' });
+        try {
+          await sb.from('assinaturas').upsert(
+            {
+              user_id: (newUser?.id || authUser?.id || null),
+              email: emailNorm,
+              status: 'pending',
+              plano: plan,
+              inicio: nowIso,
+              atualizado_em: nowIso,
+            } as any,
+            { onConflict: 'user_id' },
+          );
+        } catch {}
+      } catch (e) {
+        console.warn('⚠️ Falha ao gravar em subscriptions/assinaturas:', (e as any)?.message || e);
+      }
     }
 
     // 4) Se não conseguiu escrever em nenhuma tabela, usar fallback local
