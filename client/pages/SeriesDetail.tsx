@@ -259,7 +259,7 @@ export default function SeriesDetail() {
                       className="bg-xnema-orange hover:bg-xnema-orange/90 text-lg px-8 py-3"
                       asChild
                     >
-                      <Link to="/premium">
+                      <Link to="/pricing">
                         <div className="flex items-center">
                           <Crown className="w-6 h-6 mr-2" />
                           Assinar para Assistir
@@ -395,7 +395,7 @@ export default function SeriesDetail() {
                                 </Button>
                               ) : (
                                 <Button size="sm" variant="outline" asChild>
-                                  <Link to="/premium">
+                                  <Link to="/pricing">
                                     <div className="flex items-center">
                                       <Crown className="w-4 h-4 mr-2" />
                                       Assinar
