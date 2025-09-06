@@ -238,7 +238,7 @@ export default function Series() {
           <div
             className="absolute inset-0 transition-all duration-1000 ease-in-out"
             style={{
-              backgroundImage: `${currentSeries.type === 'ad' ? 'linear-gradient(45deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15))' : 'linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4))'}, url(${currentSeries.image})`,
+              backgroundImage: `${currentSeries.type === 'ad' ? 'linear-gradient(45deg, rgba(0,0,0,0.75), rgba(0,0,0,0.5))' : 'linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.45))'}, url(${currentSeries.image})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               transform: `scale(${1.1 + currentSlide * 0.02})`
@@ -256,12 +256,10 @@ export default function Series() {
                       <div className="flex items-center gap-4 mb-4">
                         <Badge className="bg-white/20 text-white px-3 py-1">Anúncio</Badge>
                       </div>
-                      <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                        {currentSeries.title}
-                      </h1>
-                      <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">
-                        {currentSeries.description}
-                      </p>
+                      <div className="bg-black/50 backdrop-blur-sm rounded-xl p-4 md:p-6 inline-block max-w-3xl">
+                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">{currentSeries.title}</h1>
+                        <p className="text-lg lg:text-xl text-white/90 leading-relaxed">{currentSeries.description}</p>
+                      </div>
                       <div className="flex items-center gap-4 mb-8">
                         <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
                           <Link to="/login-select">Cadastro de Criadores</Link>
@@ -280,7 +278,9 @@ export default function Series() {
                         )}
                         <Badge className={`${getStatusColor(currentSeries.status)} text-white px-3 py-1`}>{currentSeries.status}</Badge>
                       </div>
-                      <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">{currentSeries.title}</h1>
+                      <div className="bg-black/50 backdrop-blur-sm rounded-xl p-4 md:p-6 inline-block">
+                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">{currentSeries.title}</h1>
+                      </div>
                       <div className="flex items-center gap-6 text-lg mb-6">
                         <div className="flex items-center gap-2">
                           <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
@@ -291,7 +291,9 @@ export default function Series() {
                         <span>{currentSeries.seasons} temporadas</span>
                         <span>{currentSeries.episodes} episódios</span>
                       </div>
-                      <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">{currentSeries.description}</p>
+                      <div className="mt-4">
+                        <p className="text-lg lg:text-xl text-white/90 mb-8 max-w-3xl leading-relaxed">{currentSeries.description}</p>
+                      </div>
                       <div className="flex items-center gap-4 mb-8">
                         <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
                           <Link to={`/series/${currentSeries.id}`}>
