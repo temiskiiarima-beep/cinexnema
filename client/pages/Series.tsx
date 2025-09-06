@@ -326,70 +326,13 @@ export default function Series() {
               Todas as <span className="text-xnema-orange">Séries XNEMA</span>
             </h2>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {seriesList.map((series) => (
-                <Card key={series.id} className="bg-xnema-dark border-gray-700 overflow-hidden group hover:scale-105 transition-transform duration-300">
-                  <div className="relative">
-                    <div
-                      className="h-48 bg-cover bg-center"
-                      style={{ backgroundImage: `url(${series.image})` }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                    
-                    {/* Status Badge */}
-                    <div className="absolute top-3 left-3">
-                      <Badge className={`${getStatusColor(series.status)} text-white text-xs`}>
-                        {series.status}
-                      </Badge>
-                    </div>
-
-                    {/* Rating */}
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/50 rounded-full px-2 py-1">
-                      <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
-                      <span className="text-white text-xs font-semibold">{series.rating}</span>
-                    </div>
-
-                    {/* Play Button Overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <Button
-                        size="lg"
-                        className="bg-xnema-orange hover:bg-xnema-orange/90 text-black rounded-full w-16 h-16"
-                        asChild
-                      >
-                        <Link to={`/series/${series.id}`}>
-                          <Info className="w-6 h-6" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-bold mb-2 text-white group-hover:text-xnema-orange transition-colors">
-                      {series.title}
-                    </h3>
-                    <p className="text-sm text-gray-400 mb-3">{series.shortDescription}</p>
-                    
-                    <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                      <span>{series.genre}</span>
-                      <span>{series.seasons} temporadas</span>
-                      <span>{series.releaseYear}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Eye className="w-4 h-4 text-gray-400" />
-                        <span className="text-sm text-gray-400">{series.views}</span>
-                      </div>
-                      
-                      <Button size="sm" variant="outline" asChild>
-                        <Link to={`/series/${series.id}`}>
-                          Ver Mais
-                        </Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="grid gap-8">
+              <div className="rounded-xl border border-dashed border-gray-700 bg-xnema-dark/40 p-12 text-center">
+                <h3 className="text-2xl font-semibold mb-2">Área para conteúdos de Criadores</h3>
+                <p className="text-gray-400 max-w-2xl mx-auto">
+                  Assim que os conteúdos enviados pelos criadores forem aprovados pelo Admin, eles aparecerão automaticamente aqui.
+                </p>
+              </div>
             </div>
           </div>
         </section>
