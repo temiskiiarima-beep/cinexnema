@@ -1,8 +1,9 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE;
-const anonKey = process.env.SUPABASE_ANON_KEY;
+import appConfig from "../../config";
+const supabaseUrl = appConfig.supabase.url;
+const serviceRoleKey = appConfig.supabase.serviceRoleKey;
+const anonKey = appConfig.supabase.anonKey;
 
 export const getSupabaseAdmin = (): SupabaseClient => {
   if (!supabaseUrl) {
