@@ -106,7 +106,13 @@ export default function SubscriberRegister() {
       const sb = await safeParse(sbResp);
 
       if (!sbResp.ok || !(sb && (sb.success === true || sb.user))) {
-        setError(sb.message || sb.error || "Erro no cadastro. Tente novamente.");
+        if (sbResp.status === 409) {
+          setError("Este email já está cadastrado. Faça login para continuar.");
+        } else if (sbResp.status === 400) {
+          setError(sb?.message || "Dados inválidos. Verifique e tente novamente.");
+        } else {
+          setError(sb?.message || sb?.error || "Erro no cadastro. Tente novamente.");
+        }
         return;
       }
 
