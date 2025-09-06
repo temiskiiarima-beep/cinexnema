@@ -1,6 +1,8 @@
 import { RequestHandler } from "express";
 import User from "../models/User";
 import { z } from "zod";
+import { getSupabaseAdmin } from "../utils/supabaseClient";
+import bcrypt from "bcryptjs";
 
 // Validation schema for creator registration
 const creatorRegistrationSchema = z.object({
@@ -84,6 +86,27 @@ export const registerCreator: RequestHandler = async (req, res) => {
 
     const creator = new User(creatorData);
     await creator.save();
+
+    // Mirror creator into Supabase users table
+    try {
+      const sb = getSupabaseAdmin();
+      const password_hash = await bcrypt.hash(validatedData.password, 10);
+      await sb
+        .from("users")
+        .upsert({
+          email: validatedData.email.toLowerCase(),
+          name: validatedData.nome,
+          password_hash,
+          role: "creator",
+          is_premium: false,
+          subscription_status: "inactive",
+          subscription_plan: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "email" });
+    } catch (e) {
+      console.warn("Supabase indisponível ou falha ao salvar criador em users:", (e as any)?.message || e);
+    }
 
     // Generate affiliate link immediately
     try {
@@ -197,9 +220,9 @@ export const approveCreator: RequestHandler = async (req, res) => {
       graceEndDate: new Date(Date.now() + (gracePeriodApproved || creator.creatorProfile.gracePeriod) * 30 * 24 * 60 * 60 * 1000)
     };
 
-    // Enable creator capabilities
-    creator.assinante = true; // Give creator access to platform
-    creator.subscriptionStatus = "ativo";
+    // Do NOT grant subscriber access yet. Access to subscriber portal will be allowed after grace period or if they pay.
+    creator.assinante = false;
+    creator.subscriptionStatus = "inativo" as any;
 
     await creator.save();
 
