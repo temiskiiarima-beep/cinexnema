@@ -127,7 +127,8 @@ export default function CreatorLogin() {
         // Redirect
         setTimeout(() => {
           if (transformedUser.role === "admin") navigate("/admin-dashboard");
-          else navigate("/creator-portal");
+          else if (transformedUser.role === "creator") navigate("/creator-portal");
+          else navigate("/dashboard");
         }, 800);
       } else {
         setError((data && data.message) || "Erro no login");
