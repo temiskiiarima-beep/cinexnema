@@ -152,7 +152,7 @@ export default function LoginSelect() {
                   </li>
                   <li className="flex items-center gap-2">
                     <Star className="w-3 h-3" />
-                    Primeiros 3 meses: 100% da receita
+                    Primeiros 3 meses: gratuito (sem receita) – publique e divulgue
                   </li>
                   <li className="flex items-center gap-2">
                     <Upload className="w-3 h-3" />
@@ -178,7 +178,7 @@ export default function LoginSelect() {
                 </Button>
 
                 <p className="text-xs text-center text-orange-700 dark:text-orange-300">
-                  Comece a monetizar seu conteúdo hoje mesmo!
+                  3 primeiros meses: publique grátis (sem receita). A partir do 3º mês: começa a cobrança e o recebimento (ATÉ 70%).
                 </p>
               </div>
             </CardContent>
