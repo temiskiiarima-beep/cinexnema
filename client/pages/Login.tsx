@@ -2,8 +2,28 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crown, LogIn } from "lucide-react";
+import { useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Login() {
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const role = (user?.role || "").toLowerCase();
+    if (role === "admin") {
+      navigate("/admin-dashboard", { replace: true });
+    } else if (role === "creator") {
+      navigate("/creator-portal", { replace: true });
+    } else if (user?.isPremium || user?.assinante) {
+      navigate("/dashboard", { replace: true });
+    } else {
+      navigate("/pricing", { replace: true });
+    }
+  }, [isAuthenticated, user, navigate]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-xnema-dark via-xnema-surface to-black flex items-center justify-center p-6">
       <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-6">
