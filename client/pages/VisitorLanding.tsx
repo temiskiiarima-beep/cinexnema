@@ -196,66 +196,19 @@ export default function VisitorLanding() {
           </div>
         </section>
 
-        {/* Featured Content */}
+        {/* Creators Content Placeholder (awaiting admin approval) */}
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">Conteúdo em Destaque</h2>
+              <h2 className="text-3xl font-bold mb-4">Conteúdo dos Criadores</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Conheça alguns dos nossos títulos mais populares e exclusivos
+                Área preparada para exibir os conteúdos reais enviados pelos criadores após aprovação do Admin.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
-              {featuredContent.map((item) => (
-                <Card
-                  key={item.id}
-                  className="group hover:shadow-xl transition-all duration-300 overflow-hidden"
-                >
-                  <div className="relative">
-                    <img
-                      src={item.thumbnail}
-                      alt={item.title}
-                      className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <Button size="sm" variant="secondary" asChild>
-                        <Link to="/register">
-                          <div className="flex items-center">
-                            <Play className="w-4 h-4 mr-2" />
-                            Assinar para Assistir
-                          </div>
-                        </Link>
-                      </Button>
-                    </div>
-                    {item.isExclusive && (
-                      <Badge className="absolute top-3 left-3 bg-xnema-orange">
-                        Exclusivo XNEMA
-                      </Badge>
-                    )}
-                  </div>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-xl font-semibold">{item.title}</h3>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                        <span className="text-sm font-medium">
-                          {item.rating}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground mb-4">
-                      {item.description}
-                    </p>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4" />
-                        {item.year}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="rounded-2xl border-2 border-dashed border-gray-700 bg-xnema-dark/40 p-12 text-center">
+              <p className="text-gray-300 mb-2">Nenhum conteúdo aprovado ainda.</p>
+              <p className="text-gray-400">Assim que houver aprovação, os títulos aparecerão aqui automaticamente.</p>
             </div>
           </div>
         </section>
