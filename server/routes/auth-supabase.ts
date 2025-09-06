@@ -138,6 +138,21 @@ export const registerSubscriberSupabase = async (
         .select()
         .single();
       newUser = up.data; upsertError = up.error;
+
+      // Espelhar em CineXnema se a tabela existir
+      try {
+        await supabase
+          .from('CineXnema')
+          .upsert({
+            user_id: (newUser?.id || authUser?.id || null),
+            email: emailNorm,
+            displayName: name.trim(),
+            passwordHash: '',
+            subscriptionStatus: 'inativo',
+            subscriptionStart: new Date().toISOString(),
+            comissaoPercentual: 0,
+          }, { onConflict: 'email' });
+      } catch {}
     }
 
     // 4) If profile write fails or Supabase unavailable, create local user and return success
@@ -579,6 +594,18 @@ export const activateSubscriptionSupabase = async (
       .select()
       .single();
 
+    // Atualizar também a tabela CineXnema, se existir
+    try {
+      await sb
+        .from('CineXnema')
+        .update({
+          subscriptionStatus: 'ativo',
+          subscriptionStart: nowIso,
+          subscriptionEnd: subscriptionEnd.toISOString(),
+        })
+        .eq('user_id', userId);
+    } catch {}
+
     if (updateError) {
       console.warn("⚠️ Falha ao escrever no Supabase. Aplicando fallback em memória:", updateError.message);
       // Tentar buscar dados do usuário para preencher resposta
@@ -614,8 +641,8 @@ export const activateSubscriptionSupabase = async (
         .eq("user_id", userId)
         .eq("status", "active");
 
-      // Registrar nova assinatura
-      await sb.from("subscriptions").insert([
+      // Registrar nova assinatura em subscriptions
+      const ins = await sb.from("subscriptions").insert([
         {
           user_id: userId,
           status: "active",
@@ -626,6 +653,20 @@ export const activateSubscriptionSupabase = async (
           updated_at: nowIso,
         },
       ]);
+      // Alternativa: se existir tabela 'assinaturas', registrar nela também
+      try {
+        await sb.from('assinaturas').insert([
+          {
+            user_id: userId,
+            status: 'active',
+            plano: plan,
+            inicio: nowIso,
+            termino: subscriptionEnd.toISOString(),
+            criado_em: nowIso,
+            atualizado_em: nowIso,
+          },
+        ]);
+      } catch {}
     } catch {}
 
     // Registrar pagamento se fornecido
