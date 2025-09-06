@@ -265,6 +265,23 @@ export const creatorLogin = async (req: Request, res: Response) => {
 
     const { email, password } = value;
 
+    // Verificar existência no Supabase (users com role=creator ou tabela creators)
+    try {
+      const { getSupabaseAdmin } = require("../utils/supabaseClient");
+      const sb = getSupabaseAdmin();
+      const emailNorm = email.toLowerCase().trim();
+      const [{ data: sbUser }, { data: sbCreator }] = await Promise.all([
+        sb.from("users").select("id, role, email").ilike("email", emailNorm).maybeSingle(),
+        sb.from("creators").select("id, email, status").ilike("email", emailNorm).maybeSingle(),
+      ]);
+      const hasCreatorRole = sbUser && typeof sbUser.role === "string" && sbUser.role.toLowerCase().includes("creator");
+      if (!sbUser && !sbCreator && !hasCreatorRole) {
+        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+      }
+    } catch (_) {
+      // Se Supabase indisponível, não bloqueia aqui; validação continuará abaixo
+    }
+
     // Find user by email (creator or has creatorProfile)
     let user = await User.findOne({
       email: email.toLowerCase().trim(),
@@ -374,7 +391,7 @@ export const creatorLogin = async (req: Request, res: Response) => {
         await user.save();
       } catch (e) {
         console.log("❌ Criador não encontrado:", email);
-        return res.status(401).json({ success: false, message: "Criador não encontrado" });
+        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
       }
     }
 
