@@ -20,7 +20,7 @@ export function SubscriptionPrompt({
   const navigate = useNavigate();
 
   const handleSubscribe = () => {
-    navigate('/register');
+    navigate('/pricing');
   };
 
   const handleLogin = () => {
