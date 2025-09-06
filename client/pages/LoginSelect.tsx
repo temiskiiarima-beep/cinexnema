@@ -148,7 +148,7 @@ export default function LoginSelect() {
                 <ul className="space-y-2 text-sm text-orange-800 dark:text-orange-200">
                   <li className="flex items-center gap-2">
                     <TrendingUp className="w-3 h-3" />
-                    70% da receita é sua (30% plataforma)
+                    ATÉ 70% da receita é sua (30% plataforma)
                   </li>
                   <li className="flex items-center gap-2">
                     <Star className="w-3 h-3" />
