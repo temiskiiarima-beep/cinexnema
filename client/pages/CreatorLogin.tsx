@@ -319,19 +319,19 @@ export default function CreatorLogin() {
               </h3>
               <div className="grid grid-cols-2 gap-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-xnema-orange" />
+                  <TrendingUp className="w-4 h-4 text-white/70" />
                   <span>70% da receita é sua</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-xnema-purple" />
+                  <Zap className="w-4 h-4 text-white/70" />
                   <span>3 meses 100% seus</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Upload className="w-4 h-4 text-xnema-orange" />
+                  <Upload className="w-4 h-4 text-white/70" />
                   <span>Upload ilimitado 4K</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-xnema-purple" />
+                  <BarChart3 className="w-4 h-4 text-white/70" />
                   <span>Analytics detalhados</span>
                 </div>
               </div>
@@ -339,7 +339,7 @@ export default function CreatorLogin() {
                 variant="outline"
                 size="sm"
                 onClick={() => navigate("/creator-info")}
-                className="border-xnema-orange text-xnema-orange hover:bg-xnema-orange hover:text-black font-medium"
+                className="border-white/20 text-white hover:bg-white/10 font-medium"
               >
                 Como Funciona
                 <ArrowRight className="w-4 h-4 ml-2" />
