@@ -23,7 +23,7 @@ interface AuthContextType {
   setUser: (user: AuthUser | null) => void;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ ok: boolean; message?: string; status?: number }>;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -131,7 +131,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Função de login
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<{ ok: boolean; message?: string; status?: number }> => {
     try {
       const safeParse = async (resp: Response) => {
         try {
@@ -152,14 +152,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         localStorage.setItem("xnema_token", data.token);
         localStorage.setItem("xnema_user", JSON.stringify(data.user));
         setUser(data.user);
-        return true;
+        return { ok: true };
       }
-      // Falha no login: limpar qualquer sessão anterior
+      const message = (data && (data.message || data.error)) || (response.status === 404 ? "usuario nao cadastrado" : "Email ou senha incorretos");
+      const status = response.status;
       logout();
-      return false;
+      return { ok: false, message, status };
     } catch (error) {
       console.error("Erro no login:", error);
-      return false;
+      return { ok: false, message: "Erro de conexão. Verifique sua internet e tente novamente." };
     }
   };
 
