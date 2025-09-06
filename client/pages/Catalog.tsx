@@ -231,7 +231,7 @@ export default function Catalog() {
                     <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform">
                       {item.isPremium && !hasAccess ? (
                         <Button size="sm" className="w-full bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white border-white/30" asChild>
-                          <Link to="/series">
+                          <Link to="/pricing">
                             <div className="flex items-center">
                               <Lock className="w-4 h-4 mr-2" />
                               Assinar para Assistir
