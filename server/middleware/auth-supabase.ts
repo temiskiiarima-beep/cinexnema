@@ -3,9 +3,10 @@ import jwt from "jsonwebtoken";
 import { createClient } from "@supabase/supabase-js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "xnema-secret-key-2024";
-const supabaseUrl = process.env.SUPABASE_URL as string | undefined;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY as string | undefined;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY as string | undefined;
+import appConfig from "../../config";
+const supabaseUrl = appConfig.supabase.url as string | undefined;
+const supabaseServiceKey = appConfig.supabase.serviceRoleKey as string | undefined;
+const supabaseAnonKey = appConfig.supabase.anonKey as string | undefined;
 
 const getSupabase = () => {
   if (!supabaseUrl) throw new Error("Supabase not configured: SUPABASE_URL is missing");
