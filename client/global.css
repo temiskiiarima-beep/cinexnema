@@ -8,6 +8,13 @@
   100% { background-position: 0% 50%; }
 }
 
+@keyframes sheen {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 0.35; }
+  50% { transform: translateX(180%); opacity: 0.2; }
+  100% { transform: translateX(260%); opacity: 0; }
+}
+
 .animate-gradient {
   animation: gradient 3s ease infinite;
 }
