@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContextReal";
 
 interface ContentAccessInfo {
   hasAccess: boolean;
@@ -13,14 +12,16 @@ interface ContentAccessInfo {
 
 export const useContentAccess = (): ContentAccessInfo => {
   const { user } = useAuth();
-  const [subscriptionData, setSubscriptionData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
+  const [creatorGraceMonthsLeft, setCreatorGraceMonthsLeft] = useState<number>(0);
   const [subscriptionDetails, setSubscriptionDetails] = useState<any>(null);
 
   useEffect(() => {
     checkAccess();
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.role, user?.subscriptionStatus, user?.isPremium]);
 
   const checkAccess = async () => {
     if (!user) {
@@ -29,84 +30,69 @@ export const useContentAccess = (): ContentAccessInfo => {
     }
 
     if (user.role === "admin") {
-      // Admins have full access
-      setSubscriptionData({ hasAccess: true, isActive: true });
       setPaymentConfirmed(true);
+      setSubscriptionStatus("active");
       setIsLoading(false);
       return;
     }
 
     try {
-      // Verificar no Supabase primeiro
-      if (user.user_id) {
-        const { data: supabaseUser, error: userError } = await supabase
-          .from("CineXnema")
-          .select("*")
-          .eq("user_id", user.user_id)
-          .single();
+      const token = localStorage.getItem("xnema_token");
 
-        if (!userError && supabaseUser) {
-          const isActiveSubscriber =
-            supabaseUser.subscriptionStatus === "ativo";
-          setSubscriptionData({
-            hasAccess: isActiveSubscriber,
-            isActive: isActiveSubscriber,
-          });
-          setPaymentConfirmed(isActiveSubscriber);
-
-          // Verificar detalhes da assinatura
-          const { data: subscriptionDetails, error: subError } = await supabase
-            .from("subscriptions")
-            .select("*")
-            .eq("user_id", user.user_id)
-            .eq("status", "active")
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .single();
-
-          if (!subError && subscriptionDetails) {
-            setSubscriptionDetails(subscriptionDetails);
-          }
-        }
-      }
-
-      // Fallback para sistema MongoDB
-      if (user.role === "subscriber") {
-        const token = localStorage.getItem("xnema_token");
-        const response = await fetch("/api/subscription/status", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      // 1) Refresh user from backend (authoritative)
+      try {
+        const resp = await fetch("/api/auth/me", {
+          headers: { Authorization: `Bearer ${token || ""}` },
         });
-
-        if (response.ok) {
-          const data = await response.json();
-          setSubscriptionData(data);
-          setPaymentConfirmed(data?.paymentConfirmed || false);
+        if (resp.ok) {
+          const data = await resp.json();
+          const u = data?.user || {};
+          const isActive = Boolean(u?.isPremium) || String(u?.subscriptionStatus || "").toLowerCase() === "active";
+          setPaymentConfirmed(isActive);
+          setSubscriptionStatus(String(u?.subscriptionStatus || null));
         }
+      } catch {}
+
+      // 2) If creator, get grace status
+      if (String(user.role).includes("creator")) {
+        try {
+          const resp = await fetch("/api/creators/analytics", {
+            headers: { Authorization: `Bearer ${token || ""}` },
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const months = Number(data?.data?.overview?.graceMonthsLeft || 0);
+            setCreatorGraceMonthsLeft(isFinite(months) ? months : 0);
+          }
+        } catch {}
+      } else {
+        setCreatorGraceMonthsLeft(0);
       }
-    } catch (error) {
-      console.error("Error checking subscription status:", error);
+
+      // Optional: fetch subscription details if needed in UI
+      try {
+        const resp = await fetch("/api/subscription/status", {
+          headers: { Authorization: `Bearer ${token || ""}` },
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          setSubscriptionDetails(data?.subscription || null);
+        }
+      } catch {}
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Check access - agora mais rigoroso, requer pagamento confirmado
+  const isSubscriber = String(user?.role || "").toLowerCase() === "subscriber";
+  const isCreator = String(user?.role || "").includes("creator");
+
+  const creatorGraceOver = isCreator && creatorGraceMonthsLeft === 0 && creatorGraceMonthsLeft !== null;
+
   const hasAccess =
     user?.role === "admin" ||
-    (user &&
-      ((user as any).assinante === true ||
-        user.subscriptionStatus === "ativo") &&
-      paymentConfirmed) ||
-    (user?.role === "subscriber" &&
-      subscriptionData?.hasAccess &&
-      paymentConfirmed);
-
-  const isSubscriber =
-    user?.role === "subscriber" || user?.subscriptionStatus === "ativo";
-  const subscriptionStatus =
-    subscriptionData?.subscription?.status || user?.subscriptionStatus || null;
+    (isSubscriber && paymentConfirmed) ||
+    (isCreator && (paymentConfirmed || creatorGraceOver));
 
   return {
     hasAccess,
