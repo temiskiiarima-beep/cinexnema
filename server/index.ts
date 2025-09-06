@@ -374,6 +374,14 @@ export function createServer() {
     app.post("/api/payment/cancel-subscription", (_req, res) => res.status(501).json({ success: false, message: "Stripe not configured" }));
   }
 
+  // Supabase payments routes (subscriber/creator/me)
+  try {
+    const paymentsSbRouter = require("./routes/payments-supabase").default;
+    app.use("/api/payments", paymentsSbRouter);
+  } catch (e) {
+    console.warn("⚠️ Supabase payments routes not available:", (e as any)?.message || e);
+  }
+
   // Content catalog system
   const {
     getCatalog,
