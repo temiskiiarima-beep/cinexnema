@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContextReal";
 import { StripeService } from "@/lib/stripe";
 import {
   CreditCard,
@@ -55,6 +55,22 @@ export default function PaymentOptions() {
     pixKey: "",
     linkAmount: "",
   });
+
+  const activateBackend = async (method: string) => {
+    try {
+      const resp = await fetch("/api/auth/activate-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user?.id, plan: planType, paymentId: `${method}-${Date.now()}` }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.user) {
+          localStorage.setItem("xnema_user", JSON.stringify(data.user));
+        }
+      }
+    } catch {}
+  };
 
   // Get plan from URL params
   useEffect(() => {
@@ -154,23 +170,9 @@ export default function PaymentOptions() {
       );
 
       // Simular detecção de pagamento após 3 segundos
-      setTimeout(() => {
+      setTimeout(async () => {
         if (user) {
-          // Atualizar status do usuário para subscriber
-          const updatedUser = {
-            ...user,
-            subscriptionStatus: "ativo" as const,
-            role: "subscriber" as const,
-            subscriptionPlan: planType,
-            subscriptionEndDate: new Date(
-              Date.now() +
-                (planType === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000,
-            ).toISOString(),
-          };
-
-          // Atualizar no contexto (em produção isso seria feito via API)
-          localStorage.setItem("user", JSON.stringify(updatedUser));
-
+          await activateBackend("pix");
           navigate("/payment-success?method=pix");
         }
       }, 3000);
@@ -188,20 +190,9 @@ export default function PaymentOptions() {
       );
 
       // Simular detecção de pagamento do boleto
-      setTimeout(() => {
+      setTimeout(async () => {
         if (user) {
-          const updatedUser = {
-            ...user,
-            subscriptionStatus: "ativo" as const,
-            role: "subscriber" as const,
-            subscriptionPlan: planType,
-            subscriptionEndDate: new Date(
-              Date.now() +
-                (planType === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000,
-            ).toISOString(),
-          };
-
-          localStorage.setItem("user", JSON.stringify(updatedUser));
+          await activateBackend("boleto");
           navigate("/payment-success?method=boleto");
         }
       }, 5000);
@@ -218,20 +209,9 @@ export default function PaymentOptions() {
       window.open(mpUrl, "_blank");
 
       // Simular retorno do pagamento
-      setTimeout(() => {
+      setTimeout(async () => {
         if (user) {
-          const updatedUser = {
-            ...user,
-            subscriptionStatus: "ativo" as const,
-            role: "subscriber" as const,
-            subscriptionPlan: planType,
-            subscriptionEndDate: new Date(
-              Date.now() +
-                (planType === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000,
-            ).toISOString(),
-          };
-
-          localStorage.setItem("user", JSON.stringify(updatedUser));
+          await activateBackend("mercadopago");
           navigate("/payment-success?method=mercadopago");
         }
       }, 8000);
