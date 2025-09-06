@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useContentAccess } from "@/hooks/useContentAccess";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContextReal";
 import { useNavigate } from "react-router-dom";
 import { Crown, Lock, AlertCircle, CreditCard, Play } from "lucide-react";
 
