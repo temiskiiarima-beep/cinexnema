@@ -276,7 +276,7 @@ export default function Categories() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="outline" className="bg-black text-white hover:bg-gray-900 border-black font-semibold text-lg px-8 py-4" asChild>
-                <Link to="/subscribe">
+                <Link to="/pricing">
                   Assinar Premium
                 </Link>
               </Button>
