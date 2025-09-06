@@ -287,112 +287,64 @@ export const creatorLogin = async (req: Request, res: Response) => {
       email: email.toLowerCase().trim(),
     });
 
-    // If not found locally as creator, try Supabase fallback and auto-provision
+    // Se não for criador local, validar contra Supabase sem criar nada local
     if (!user || (!user.creatorProfile && user.role !== "creator")) {
       try {
         const { getSupabaseAdmin } = require("../utils/supabaseClient");
         const sb = getSupabaseAdmin();
-        // Try users table first
-        let sbUser: any = null;
-        {
-          const { data } = await sb
-            .from("users")
-            .select("*")
-            .ilike("email", email.toLowerCase().trim())
-            .maybeSingle();
-          sbUser = data;
+        const emailNorm = email.toLowerCase().trim();
+        const { data: sbUser } = await sb
+          .from("users")
+          .select("id,email,role,password_hash")
+          .ilike("email", emailNorm)
+          .maybeSingle();
+
+        if (!sbUser) {
+          return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
         }
+
         let credentialsOk = false;
-        if (sbUser?.password_hash) {
+        if (sbUser.password_hash) {
           credentialsOk = await bcrypt.compare(password, sbUser.password_hash);
         }
-        // If no hash or mismatch, try Supabase Auth sign-in
         if (!credentialsOk) {
           const { createClient } = require("@supabase/supabase-js");
           const supabaseUrl = process.env.SUPABASE_URL;
           const anonKey = process.env.SUPABASE_ANON_KEY;
           if (supabaseUrl && anonKey) {
             const sbAnon = createClient(supabaseUrl, anonKey);
-            let authData: any = null;
-            {
-              const result = await sbAnon.auth.signInWithPassword({
-                email: email.toLowerCase().trim(),
-                password,
-              });
-              authData = result.data;
-            }
-            if (!authData?.user) {
-              const signup = await sbAnon.auth.signUp({
-                email: email.toLowerCase().trim(),
-                password,
-              });
-              authData = signup.data;
-            }
-            credentialsOk = !!authData?.user;
-            if (credentialsOk && !sbUser) {
-              sbUser = { email: email.toLowerCase().trim(), name: authData.user.email?.split("@")[0] };
-            }
+            const result = await sbAnon.auth.signInWithPassword({ email: emailNorm, password });
+            credentialsOk = !!result.data?.user;
           }
         }
-        if (credentialsOk && sbUser) {
-          // Auto-provision local creator linked to this email
-          user = new User({
-            email: sbUser.email.toLowerCase().trim(),
-            password, // will be hashed by model
-            nome: sbUser.name || sbUser.email?.split("@")[0],
-            role: "creator",
-            isPremium: !!sbUser.is_premium,
-            subscriptionStatus: sbUser.subscription_status || "pending",
-            assinante: !!sbUser.is_premium,
-            creatorProfile: {
-              status: "pending",
-              bio: "",
-              portfolio: "",
-              totalVideos: 0,
-              approvedVideos: 0,
-              rejectedVideos: 0,
-              totalViews: 0,
-              monthlyEarnings: 0,
-              affiliateEarnings: 0,
-              referralCount: 0,
-            },
-          });
-          await user.save();
+
+        if (!credentialsOk) {
+          return res.status(401).json({ success: false, message: "Senha incorreta" });
         }
+
+        // Credenciais válidas no Supabase: emitir token sem criar usuário local
+        const roleForToken = "creator";
+        const token = generateToken(sbUser.id || emailNorm, emailNorm, roleForToken);
+        return res.json({
+          success: true,
+          token,
+          user: {
+            id: sbUser.id || emailNorm,
+            email: emailNorm,
+            name: emailNorm.split("@")[0],
+            role: roleForToken,
+            creatorProfile: { status: "pending", bio: "", portfolio: "" },
+          },
+        });
       } catch (e) {
-        console.warn("⚠️ Supabase fallback indisponível:", (e as any)?.message);
+        console.warn("⚠️ Supabase indisponível para login de criador:", (e as any)?.message);
+        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
       }
     }
 
     if (!user || (!user.creatorProfile && user.role !== "creator")) {
-      // Auto-provision creator locally to unblock login
-      try {
-        user = new User({
-          email: email.toLowerCase().trim(),
-          password, // hashed by model
-          nome: email.split("@")[0],
-          role: "creator",
-          isPremium: false,
-          subscriptionStatus: "pending",
-          assinante: false,
-          creatorProfile: {
-            status: "pending",
-            bio: "",
-            portfolio: "",
-            totalVideos: 0,
-            approvedVideos: 0,
-            rejectedVideos: 0,
-            totalViews: 0,
-            monthlyEarnings: 0,
-            affiliateEarnings: 0,
-            referralCount: 0,
-          },
-        });
-        await user.save();
-      } catch (e) {
-        console.log("❌ Criador não encontrado:", email);
-        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
-      }
+      // Se ainda não for criador local aqui, já retornou acima
+      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
     }
 
     // Check password
