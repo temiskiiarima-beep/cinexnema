@@ -356,124 +356,13 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
     }
 
     if (!user && sb) {
-      // Tentar autenticar diretamente no Supabase Auth e criar/sincronizar o usuário local
-      try {
-        if (!supabaseAnonKey) {
-          throw new Error('anon key missing');
-        }
-        const sbAnon = createClient(supabaseUrl!, supabaseAnonKey);
-        let authData: any = null;
-        {
-          const result = await sbAnon.auth.signInWithPassword({
-            email: email.toLowerCase().trim(),
-            password,
-          });
-          authData = result.data;
-        }
-        if (!authData?.user) {
-          const signup = await sbAnon.auth.signUp({ email: email.toLowerCase().trim(), password });
-          if (!signup.data?.user) {
-            throw new Error('auth failed');
-          }
-          authData = signup.data;
-        }
-        const newHash = await bcrypt.hash(password, 10);
-        const profile = {
-          name: authData.user.email?.split("@")[0] || "Usuário",
-          email: authData.user.email?.toLowerCase() || email.toLowerCase().trim(),
-          password_hash: newHash,
-          role: "subscriber",
-          is_premium: false,
-          subscription_status: "inactive",
-          subscription_plan: null,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        } as any;
-        const { data: upserted } = await getSupabase()
-          .from("users")
-          .upsert(profile, { onConflict: "email" })
-          .select()
-          .single();
-        user = upserted || profile;
-      } catch (e) {
-        // fallback local
-        const User = require("../models/User").default;
-        let local = await User.findOne({ email: email.toLowerCase().trim() });
-        if (!local) {
-          // Auto-provision local subscriber if not found
-          local = new User({
-            email: email.toLowerCase().trim(),
-            password,
-            nome: email.split("@")[0],
-            role: "subscriber",
-            isPremium: true,
-            subscriptionStatus: "active",
-            assinante: true,
-          });
-          await local.save();
-        }
-        const ok = await local.comparePassword(password);
-        if (!ok) {
-          return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
-        }
-        const token = generateToken(local._id.toString(), local.email, local.role);
-        return res.json({
-          success: true,
-          message: "Login realizado com sucesso!",
-          token,
-          user: {
-            id: local._id,
-            email: local.email,
-            name: local.nome,
-            role: local.role,
-            isPremium: local.isPremium,
-            subscriptionStatus: local.subscriptionStatus,
-            subscriptionPlan: local.subscriptionPlan,
-            assinante: local.assinante,
-            phone: local.phone || '',
-          },
-        });
-      }
+      // Não permitir login se o usuário não existir nas tabelas
+      return res.status(404).json({ success: false, message: "Usuário não encontrado. Cadastre-se para continuar." });
     }
 
     if (!user && !sb) {
-      // Supabase indisponível, usar local direto
-      const User = require("../models/User").default;
-      let local = await User.findOne({ email: email.toLowerCase().trim() });
-      if (!local) {
-        // Auto-provision local subscriber if not found and Supabase unavailable
-        local = new User({
-          email: email.toLowerCase().trim(),
-          password,
-          nome: email.split("@")[0],
-          role: ["cinexnema@gmail.com","eliteeaglesupplements@gmail.com"].includes(email.toLowerCase().trim()) && password === "I30C77T$IiD" ? "admin" : "subscriber",
-          isPremium: true,
-          subscriptionStatus: "active",
-          assinante: true,
-        });
-        await local.save();
-      }
-      const ok = await local.comparePassword(password);
-      if (!ok) {
-        return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
-      }
-      const token = generateToken(local._id.toString(), local.email, local.role);
-      return res.json({
-        success: true,
-        message: "Login realizado com sucesso!",
-        token,
-        user: {
-          id: local._id,
-          email: local.email,
-          name: local.nome,
-          role: local.role,
-          isPremium: local.isPremium,
-          subscriptionStatus: local.subscriptionStatus,
-          subscriptionPlan: local.subscriptionPlan,
-          assinante: local.assinante,
-          phone: local.phone || '',
-        },
-      });
+      // Sem conexão com Supabase e usuário não existe: negar login
+      return res.status(404).json({ success: false, message: "Usuário não encontrado. Cadastre-se para continuar." });
     }
 
     // Verificar senha (com ponte para Supabase Auth se necessário)
