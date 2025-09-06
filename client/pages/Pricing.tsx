@@ -24,13 +24,13 @@ import {
   Play,
   Loader2,
 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContextReal";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { StripeService } from "@/lib/stripe";
 
 export default function Pricing() {
-  const { user } = useAuth();
+  const { user, checkAuth } = useAuth();
   const navigate = useNavigate();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly" | "family" | null>(null);
@@ -129,18 +129,26 @@ export default function Pricing() {
   ];
 
   const handleSubscribe = async (planId: string) => {
+    // Reconhecer login automaticamente se já houver token
     if (!user) {
-      navigate("/login");
+      const token = localStorage.getItem("xnema_token");
+      if (token) {
+        await checkAuth();
+        const cached = localStorage.getItem("xnema_user");
+        if (cached) {
+          setSelectedPlan(planId as "monthly" | "yearly" | "family");
+          return;
+        }
+      }
+      navigate("/login/subscriber");
       return;
     }
 
     if (user.subscriptionStatus === "ativo") {
-      // User already has subscription
       navigate("/subscriber-dashboard");
       return;
     }
 
-    // Abrir checkout Mercado Pago integrado nesta página
     setSelectedPlan(planId as "monthly" | "yearly" | "family");
   };
 
