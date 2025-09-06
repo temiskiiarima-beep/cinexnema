@@ -86,7 +86,7 @@ export default function SubscriberLogin() {
       } else {
         // Mensagens específicas do backend
         if (result.status === 404 && (result.message || "").toLowerCase().includes("usuario nao cadastrado")) {
-          setError("usuario nao cadastrado");
+          setError("Usuário não cadastrado, cadastre-se para acessar");
           return;
         }
         // Se falhar, verificar se é conta filho
