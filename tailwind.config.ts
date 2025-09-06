@@ -68,8 +68,8 @@ export default {
           primary: "#1a1a1a",
           secondary: "#2d2d2d",
           tertiary: "#404040",
-          accent: "#ff5a00",
-          highlight: "#ff9c1a",
+          accent: "#ff7a1a",
+          highlight: "#ffc05a",
         },
       },
       borderRadius: {
