@@ -314,9 +314,9 @@ export default function ResetPassword() {
 
         try {
           // Tentar login com as novas credenciais
-          const loginSuccess = await login(userEmail, formData.password);
+          const loginResult = await login(userEmail, formData.password);
 
-          if (loginSuccess) {
+          if (loginResult.ok) {
             console.log("✅ Login automático bem-sucedido!");
             setSuccess("Login realizado com sucesso! Redirecionando...");
 
