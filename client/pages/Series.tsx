@@ -235,10 +235,10 @@ export default function Series() {
         {/* Hero Carousel Section */}
         <section className="relative h-screen overflow-hidden">
           {/* Background Image with Parallax Effect */}
-          <div 
+          <div
             className="absolute inset-0 transition-all duration-1000 ease-in-out"
             style={{
-              backgroundImage: `linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4)), url(${currentSeries.image})`,
+              backgroundImage: `${currentSeries.type === 'ad' ? 'linear-gradient(45deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15))' : 'linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4))'}, url(${currentSeries.image})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               transform: `scale(${1.1 + currentSlide * 0.02})`
