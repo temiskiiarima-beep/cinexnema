@@ -306,7 +306,7 @@ export default function CreatorLogin() {
         </Card>
 
         {/* Creator Benefits */}
-        <Card className="bg-gradient-to-r from-orange-50 to-purple-50 dark:from-orange-950 dark:to-purple-950 border-orange-200 dark:border-orange-800 shadow-lg">
+        <Card className="bg-xnema-dark/60 border border-gray-700 shadow-lg">
           <CardContent className="p-6">
             <div className="text-center space-y-4">
               <div className="flex items-center justify-center gap-2">
