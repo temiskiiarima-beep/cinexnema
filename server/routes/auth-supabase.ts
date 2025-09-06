@@ -7,9 +7,10 @@ import jwt from "jsonwebtoken";
 import { createClient } from "@supabase/supabase-js";
 
 // Configuração do Supabase
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+import appConfig from "../../config";
+const supabaseUrl = appConfig.supabase.url;
+const supabaseServiceKey = appConfig.supabase.serviceRoleKey;
+const supabaseAnonKey = appConfig.supabase.anonKey;
 
 const getSupabase = () => {
   if (!supabaseUrl) {
