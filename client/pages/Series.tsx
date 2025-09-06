@@ -128,35 +128,64 @@ export default function Series() {
   const seriesList = baseSeriesList.map((s, i) => {
     if (s.title === "Between Heaven and Hell") return s;
     const [c1, c2] = colorPairs[i % colorPairs.length];
-    return {
-      ...s,
-      image: createAdBanner(
-        "Espaço do Criador",
-        "Seu conteúdo aprovado aparecerá aqui",
-        c1,
-        c2
-      ),
-    };
+    return { ...s, image: createAdBanner("Espaço do Criador", "Seu conteúdo aprovado aparecerá aqui", c1, c2) };
   });
+
+  // Ads for carousel (creator and subscriber)
+  const makeHeroAd = (title: string, desc: string, left: string, right: string) => ({
+    id: `ad-${Math.random().toString(36).slice(2)}`,
+    type: "ad",
+    title,
+    description: desc,
+    image: createAdBanner(title, desc, left, right),
+  });
+  const heroAds = [
+    makeHeroAd(
+      "Seja Criador XNEMA",
+      "Publique grátis por 3 meses • Ganhos a partir do 3º mês (ATÉ 70%)",
+      "#0EA5E9",
+      "#7C3AED"
+    ),
+    makeHeroAd(
+      "Torne-se Assinante",
+      "Acesso premium ilimitado em 4K • Sem anúncios",
+      "#22C55E",
+      "#2563EB"
+    ),
+  ];
+
+  // Build slides: insert one ad every 10 items (and always inject two early for now)
+  const slides = (() => {
+    const out: any[] = [];
+    seriesList.forEach((item, idx) => {
+      out.push(item);
+      if ((idx + 1) % 10 === 0) out.push(heroAds[(idx / 10) % heroAds.length]);
+    });
+    if (seriesList.length < 10) {
+      out.splice(Math.min(3, out.length), 0, heroAds[0]);
+      out.splice(Math.min(7, out.length), 0, heroAds[1]);
+    }
+    return out;
+  })();
 
   // Auto-rotation do carrossel
   useEffect(() => {
     if (!isAutoPlaying) return;
 
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % seriesList.length);
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5000); // Muda a cada 5 segundos
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying, seriesList.length]);
+  }, [isAutoPlaying, slides.length]);
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % seriesList.length);
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
     setIsAutoPlaying(false);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + seriesList.length) % seriesList.length);
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
     setIsAutoPlaying(false);
   };
 
@@ -165,7 +194,7 @@ export default function Series() {
     setIsAutoPlaying(false);
   };
 
-  const currentSeries = seriesList[currentSlide];
+  const currentSeries: any = slides[currentSlide];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -324,7 +353,7 @@ export default function Series() {
           {/* Dots Indicator */}
           <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
             <div className="flex gap-3">
-              {seriesList.map((_, index) => (
+              {slides.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => goToSlide(index)}
@@ -341,7 +370,7 @@ export default function Series() {
           {/* Series Counter */}
           <div className="absolute bottom-8 right-8 z-20 text-white/70">
             <span className="text-lg">
-              {String(currentSlide + 1).padStart(2, '0')} / {String(seriesList.length).padStart(2, '0')}
+              {String(currentSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </span>
           </div>
         </section>
