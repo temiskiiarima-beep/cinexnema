@@ -125,11 +125,11 @@ export default function Series() {
     ["#8B5CF6", "#EC4899"],
   ];
   const adBackgrounds: string[] = [
-    "https://source.unsplash.com/1600x900/?filmmaker,camera,crew",
-    "https://source.unsplash.com/1600x900/?film,production,set",
-    "https://source.unsplash.com/1600x900/?videographer,shoot,lights",
-    "https://source.unsplash.com/1600x900/?director,clapperboard,cinema",
-    "https://source.unsplash.com/1600x900/?studio,lights,camera",
+    "https://images.unsplash.com/photo-1517602302552-471fe67acf66?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963f?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1485841890310-6a055c88698a?w=1600&h=900&fit=crop",
   ];
   const adMessages: string[] = [
     "Ganhe ATÉ 70% da receita a partir do 3º mês",
