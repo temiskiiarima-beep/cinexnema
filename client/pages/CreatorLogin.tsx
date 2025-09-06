@@ -309,10 +309,10 @@ export default function CreatorLogin() {
         <Card className="bg-xnema-dark/60 border border-gray-700 shadow-lg">
           <CardContent className="p-6">
             <div className="text-center space-y-4">
-              <div className="flex items-center justify-center gap-2">
-                <Award className="w-6 h-6 text-xnema-orange" />
-                <DollarSign className="w-8 h-8 text-xnema-purple" />
-                <Award className="w-6 h-6 text-xnema-orange" />
+              <div className="flex items-center justify-center gap-3">
+                <Award className="w-6 h-6 text-white/70" />
+                <DollarSign className="w-7 h-7 text-white/80" />
+                <Award className="w-6 h-6 text-white/70" />
               </div>
               <h3 className="text-lg font-bold text-orange-900 dark:text-orange-100">
                 Oportunidade de Monetização
