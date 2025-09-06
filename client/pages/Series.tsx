@@ -124,33 +124,54 @@ export default function Series() {
     ["#F59E0B", "#EF4444"],
     ["#8B5CF6", "#EC4899"],
   ];
+  const adBackgrounds: string[] = [
+    "https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1495567720989-ca0b9aa2b2c8?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?w=1600&h=900&fit=crop",
+  ];
+  const adMessages: string[] = [
+    "Ganhe ATÉ 70% da receita a partir do 3º mês",
+    "Publique grátis por 3 meses — comece agora",
+    "Torne-se Assinante Premium em 4K",
+  ];
 
-  const seriesList = baseSeriesList.map((s, i) => {
+  const seriesList: any[] = baseSeriesList.map((s, i) => {
     if (s.title === "Between Heaven and Hell") return s;
     const [c1, c2] = colorPairs[i % colorPairs.length];
-    return { ...s, image: createAdBanner("Espaço do Criador", "Seu conteúdo aprovado aparecerá aqui", c1, c2) };
+    const img = adBackgrounds[i % adBackgrounds.length];
+    const msg = adMessages[i % adMessages.length];
+    return {
+      id: s.id,
+      type: "ad",
+      title: msg.includes("Assinante") ? "Torne-se Assinante" : "Seja Criador XNEMA",
+      description: msg.includes("Assinante")
+        ? "Acesso premium ilimitado em 4K • Sem anúncios"
+        : "Publique grátis por 3 meses • Ganhos a partir do 3º mês (ATÉ 70%)",
+      image: img,
+      colors: [c1, c2],
+    };
   });
 
   // Ads for carousel (creator and subscriber)
-  const makeHeroAd = (title: string, desc: string, left: string, right: string) => ({
+  const makeHeroAd = (title: string, desc: string, bgUrl: string) => ({
     id: `ad-${Math.random().toString(36).slice(2)}`,
     type: "ad",
     title,
     description: desc,
-    image: createAdBanner(title, desc, left, right),
+    image: bgUrl,
   });
   const heroAds = [
     makeHeroAd(
       "Seja Criador XNEMA",
       "Publique grátis por 3 meses • Ganhos a partir do 3º mês (ATÉ 70%)",
-      "#0EA5E9",
-      "#7C3AED"
+      adBackgrounds[0]
     ),
     makeHeroAd(
       "Torne-se Assinante",
       "Acesso premium ilimitado em 4K • Sem anúncios",
-      "#22C55E",
-      "#2563EB"
+      adBackgrounds[1]
     ),
   ];
 
