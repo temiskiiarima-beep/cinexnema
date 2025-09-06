@@ -224,7 +224,7 @@ export function createServer() {
         testUsers.push({ email: "admin@teste.com", role: "admin" });
         console.log("✅ Usuário Admin criado");
       } else {
-        console.log("ℹ️ Usuário Admin já existe");
+        console.log("ℹ�� Usuário Admin já existe");
       }
 
       const finalUsersCount = await User.countDocuments();
@@ -558,7 +558,7 @@ export function createServer() {
 
   // Child accounts routes
   try {
-    const { createChildAccount, childLogin, getChildVideos, emancipateChild, getMyChildAccounts, emancipateChildById, checkChildEmail } = require("./routes/child-accounts");
+    const { createChildAccount, childLogin, getChildVideos, emancipateChild, getMyChildAccounts, emancipateChildById, checkChildEmail, emancipateChildByEmail } = require("./routes/child-accounts");
     app.post("/api/child_accounts", authenticateToken, createChildAccount);
     app.get("/api/child_accounts", authenticateToken, getMyChildAccounts);
     app.get("/api/child_accounts/check", checkChildEmail);
@@ -610,6 +610,7 @@ export function createServer() {
     getCreatorMetrics,
     acceptCreatorPolicy,
     getMyCreatorAnalytics,
+    getCreatorPublic,
   } = require("./routes/creators");
   app.post("/api/videos/create", authenticateToken, createVideo);
   app.get("/api/creator/access", authenticateToken, getCreatorAccess);
