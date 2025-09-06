@@ -4,13 +4,13 @@ export const config = {
   // URLs base
   production: {
     baseUrl: 'https://cinexnema.com',
-    supabaseUrl: 'https://gardjxolnrykvxxtatdq.supabase.co',
-    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhcmRqeG9sbnJ5a3Z4eHRhdGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzNzY3MjcsImV4cCI6MjA3MDk1MjcyN30.0qkhDmTyXsc8U63t1UTh5fV1UCOfzjH7Q0hO2GNj6sQ'
+    supabaseUrl: (import.meta as any).env?.VITE_SUPABASE_URL,
+    supabaseAnonKey: (import.meta as any).env?.VITE_SUPABASE_ANON_KEY
   },
   development: {
     baseUrl: window.location.origin,
-    supabaseUrl: 'https://gardjxolnrykvxxtatdq.supabase.co',
-    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhcmRqeG9sbnJ5a3Z4eHRhdGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzNzY3MjcsImV4cCI6MjA3MDk1MjcyN30.0qkhDmTyXsc8U63t1UTh5fV1UCOfzjH7Q0hO2GNj6sQ'
+    supabaseUrl: (import.meta as any).env?.VITE_SUPABASE_URL,
+    supabaseAnonKey: (import.meta as any).env?.VITE_SUPABASE_ANON_KEY
   }
 };
 
