@@ -172,14 +172,16 @@ export function Header() {
                 >
                   <Link to="/login/admin" className="px-0">ADM</Link>
                 </Button>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link
-                    to="/login/subscriber"
-                    className="text-foreground hover:text-xnema-orange"
-                  >
-                    {t("nav.login")}
-                  </Link>
-                </Button>
+                {(!localStorage.getItem("xnema_token")) && (
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link
+                      to="/login/subscriber"
+                      className="text-foreground hover:text-xnema-orange"
+                    >
+                      {t("nav.login")}
+                    </Link>
+                  </Button>
+                )}
                 <SubscribeButton
                   size="sm"
                   className="bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight text-black font-semibold hover:opacity-90"
