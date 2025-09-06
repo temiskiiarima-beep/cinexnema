@@ -323,6 +323,17 @@ export const creatorLogin = async (req: Request, res: Response) => {
             credentialsOk = !!result.data?.user;
           }
         }
+        // Fallback: validar contra banco local se existir usuário e perfil de criador
+        if (!credentialsOk) {
+          try {
+            const Local = require("../models/User").default;
+            const localUser = await Local.findOne({ email: emailNorm });
+            if (localUser && (localUser.role === "creator" || localUser.creatorProfile)) {
+              const ok = await localUser.comparePassword(password);
+              credentialsOk = !!ok;
+            }
+          } catch {}
+        }
         if (!credentialsOk) {
           return res.status(401).json({ success: false, message: "Senha incorreta" });
         }
