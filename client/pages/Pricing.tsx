@@ -204,7 +204,7 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => handleSubscribe("monthly")} className="w-full bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight hover:from-cinexnema-highlight hover:to-cinexnema-accent text-black font-bold py-4 rounded-full text-lg transition-all hover:-translate-y-1 shadow-[0_0_26px_rgba(255,90,0,0.45)] hover:shadow-[0_0_40px_rgba(255,156,26,0.6)]">
+                <Button onClick={() => handleSubscribe("monthly")} className="w-full bg-neutral-800/80 hover:bg-neutral-700/80 text-white border border-cinexnema-accent/50 rounded-full text-lg font-semibold py-4 transition-all hover:-translate-y-0.5 shadow-[0_0_24px_rgba(255,156,26,0.25)] hover:shadow-[0_0_36px_rgba(255,156,26,0.45)]">
                   Assinar Mensal
                 </Button>
               </div>
@@ -236,7 +236,7 @@ export default function Pricing() {
                       </li>
                     ))}
                   </ul>
-                  <Button onClick={() => handleSubscribe("yearly")} className="relative w-full bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight text-black font-bold py-4 rounded-full text-lg transition-all hover:-translate-y-1 shadow-[0_0_30px_rgba(255,140,0,0.55)] hover:shadow-[0_0_60px_rgba(255,156,26,0.7)]">
+                  <Button onClick={() => handleSubscribe("yearly")} className="relative w-full bg-neutral-900/80 hover:bg-neutral-800/80 text-white border border-cinexnema-accent/60 rounded-full text-lg font-semibold py-4 transition-all hover:-translate-y-0.5 shadow-[0_0_28px_rgba(255,156,26,0.35)] hover:shadow-[0_0_48px_rgba(255,156,26,0.55)]">
                     <span className="relative z-10">Assinar Anual 🔥</span>
                     <span className="pointer-events-none absolute inset-0 rounded-full bg-white/20 mix-blend-overlay opacity-0 hover:opacity-100 transition-opacity"></span>
                   </Button>
@@ -260,7 +260,7 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => handleSubscribe("family")} className="w-full bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight hover:from-cinexnema-highlight hover:to-cinexnema-accent text-black font-bold py-4 rounded-full text-lg transition-all hover:-translate-y-1 shadow-[0_0_26px_rgba(255,90,0,0.45)] hover:shadow-[0_0_40px_rgba(255,156,26,0.6)]">
+                <Button onClick={() => handleSubscribe("family")} className="w-full bg-neutral-800/80 hover:bg-neutral-700/80 text-white border border-cinexnema-accent/50 rounded-full text-lg font-semibold py-4 transition-all hover:-translate-y-0.5 shadow-[0_0_24px_rgba(255,156,26,0.25)] hover:shadow-[0_0_36px_rgba(255,156,26,0.45)]">
                   Assinar Família
                 </Button>
               </div>
