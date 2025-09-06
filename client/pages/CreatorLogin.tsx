@@ -314,7 +314,7 @@ export default function CreatorLogin() {
                 <DollarSign className="w-7 h-7 text-white/80" />
                 <Award className="w-6 h-6 text-white/70" />
               </div>
-              <h3 className="text-lg font-bold text-orange-900 dark:text-orange-100">
+              <h3 className="text-lg font-bold text-foreground">
                 Oportunidade de Monetização
               </h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
