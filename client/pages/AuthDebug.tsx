@@ -11,8 +11,8 @@ export default function AuthDebug() {
   const navigate = useNavigate();
 
   const handleTestLogin = async () => {
-    const success = await login('cinexnema@gmail.com', 'I30C77T$Ii');
-    if (success) {
+    const result = await login('cinexnema@gmail.com', 'I30C77T$Ii');
+    if (result.ok) {
       console.log('Test login successful');
     } else {
       console.error('Test login failed');
