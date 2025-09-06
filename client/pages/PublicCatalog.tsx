@@ -216,7 +216,7 @@ export default function PublicCatalog() {
                         </Button>
                       ) : (
                         <Button size="sm" asChild>
-                          <Link to="/register">
+                          <Link to="/pricing">
                             <div className="flex items-center">
                               <Crown className="w-4 h-4 mr-2" />
                               Assinar para Assistir
@@ -359,7 +359,7 @@ export default function PublicCatalog() {
                 </p>
                 <div className="flex gap-4 justify-center">
                   <Button asChild size="lg">
-                    <Link to="/register">
+                    <Link to="/pricing">
                       <div className="flex items-center">
                         <Crown className="w-5 h-5 mr-2" />
                         Assinar Agora
