@@ -317,7 +317,7 @@ export default function CreatorLogin() {
               <h3 className="text-lg font-bold text-foreground">
                 Oportunidade de Monetização
               </h3>
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-2 gap-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
                   <TrendingUp className="w-4 h-4 text-xnema-orange" />
                   <span>70% da receita é sua</span>
