@@ -236,9 +236,12 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
               transcriptSummaryAttributes: ["abstract", "takeaways"],
             }),
           });
-          const txt = await r.text();
           let j: any = {};
-          try { j = txt ? JSON.parse(txt) : {}; } catch {}
+          try {
+            j = await r.json();
+          } catch {
+            j = {};
+          }
           return { ok: r.ok, status: r.status, body: j } as any;
         };
 
@@ -252,8 +255,8 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
               body: JSON.stringify({ token }),
             });
             if (!save.ok) {
-              const t = await save.text();
-              let j: any = {}; try { j = t ? JSON.parse(t) : {}; } catch {}
+              let j: any = {};
+              try { j = await save.json(); } catch { j = {}; }
               throw new Error(j?.message || "Falha ao salvar token api.video");
             }
             // Retry create after saving token
