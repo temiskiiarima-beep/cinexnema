@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export default function Series() {
   const { user } = useAuth();
-  const [currentSlide, setCurrentSlide] = useState(1);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   // Dados das séries da plataforma
@@ -34,7 +34,7 @@ export default function Series() {
       id: 2,
       title: "Mysteries of the Night",
       description: "Uma série de suspense psicológico que acompanha detetives investigando crimes sobrenaturais em uma cidade onde a realidade e o pesadelo se confundem.",
-      shortDescription: "Suspense psicológico com elementos sobrenaturais",
+      shortDescription: "Suspense psicol��gico com elementos sobrenaturais",
       genre: "Suspense/Terror",
       rating: 4.7,
       seasons: 4,
@@ -125,11 +125,11 @@ export default function Series() {
     ["#8B5CF6", "#EC4899"],
   ];
   const adBackgrounds: string[] = [
-    "https://images.unsplash.com/photo-1517602302552-471fe67acf66?w=1600&h=900&fit=crop",
-    "https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=1600&h=900&fit=crop",
     "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=1600&h=900&fit=crop",
     "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963f?w=1600&h=900&fit=crop",
     "https://images.unsplash.com/photo-1485841890310-6a055c88698a?w=1600&h=900&fit=crop",
+    "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&h=900&fit=crop",
   ];
   const adMessages: string[] = [
     "Ganhe ATÉ 70% da receita a partir do 3º mês",
