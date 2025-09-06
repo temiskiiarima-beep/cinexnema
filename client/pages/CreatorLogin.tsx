@@ -131,7 +131,12 @@ export default function CreatorLogin() {
           else navigate("/dashboard");
         }, 800);
       } else {
-        setError((data && data.message) || "Erro no login");
+        const msg = (data && (data.message || data.error)) || "Erro no login";
+        if ((msg || "").toLowerCase().includes("usuario nao cadastrado")) {
+          setError("Usuário não cadastrado, cadastre-se para acessar");
+        } else {
+          setError(msg);
+        }
       }
     } catch (error) {
       console.error("Erro no login:", error);
