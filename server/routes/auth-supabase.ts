@@ -400,29 +400,41 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
     }
 
     if (!validPassword) {
+      // Tentar validar via Supabase Auth
       try {
-        if (!supabaseAnonKey) {
-          return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
+        if (supabaseAnonKey) {
+          const sbAnon = createClient(supabaseUrl!, supabaseAnonKey);
+          const { data: authData } = await sbAnon.auth.signInWithPassword({
+            email: email.toLowerCase().trim(),
+            password,
+          });
+          if (authData?.user) {
+            const newHash = await bcrypt.hash(password, 10);
+            await getSupabase()
+              .from("users")
+              .update({ password_hash: newHash, updated_at: new Date().toISOString() })
+              .eq("email", email.toLowerCase().trim());
+            validPassword = true;
+          }
         }
-        const sbAnon = createClient(supabaseUrl!, supabaseAnonKey);
-        const { data: authData, error: authErr } = await sbAnon.auth.signInWithPassword({
-          email: email.toLowerCase().trim(),
-          password,
-        });
-        if (authErr || !authData?.user) {
-          console.log("❌ Senha incorreta para:", email);
-          return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
+      } catch {}
+    }
+
+    if (!validPassword) {
+      // Fallback: validar contra banco local se existir usuário
+      try {
+        const Local = require("../models/User").default;
+        const localUser = await Local.findOne({ email: email.toLowerCase().trim() });
+        if (localUser) {
+          const ok = await localUser.comparePassword(password);
+          if (ok) validPassword = true;
         }
-        // Sincroniza hash na tabela users
-        const newHash = await bcrypt.hash(password, 10);
-        await getSupabase()
-          .from("users")
-          .update({ password_hash: newHash, updated_at: new Date().toISOString() })
-          .eq("email", email.toLowerCase().trim());
-        validPassword = true;
-      } catch {
-        return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
-      }
+      } catch {}
+    }
+
+    if (!validPassword) {
+      console.log("❌ Senha incorreta para:", email);
+      return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
     }
 
     // Forçar role admin quando usar as credenciais especiais
