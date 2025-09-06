@@ -48,6 +48,67 @@ export const registerCreator: RequestHandler = async (req, res) => {
       } as any;
       await existingUser.save();
 
+      // Mirror/update in Supabase for existing users
+      try {
+        const sb = getSupabaseAdmin();
+        // Ensure users.role contains creator and basic flags
+        const password_hash = await bcrypt.hash(validatedData.password, 10);
+        await sb
+          .from("users")
+          .upsert(
+            {
+              email: validatedData.email.toLowerCase(),
+              name: validatedData.nome,
+              password_hash,
+              role: newRole,
+              is_premium: false,
+              subscription_status: "inactive",
+              subscription_plan: null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "email" },
+          );
+
+        // Create or update creators row
+        await sb
+          .from("creators")
+          .upsert(
+            {
+              email: validatedData.email.toLowerCase(),
+              name: validatedData.nome,
+              bio: validatedData.description || existingUser.creatorProfile?.description || "",
+              whatsapp: validatedData.whatsapp || existingUser.creatorProfile?.whatsapp || "",
+              status: "pending",
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "email" },
+          );
+
+        // Ensure CineXnema mirror exists
+        const { data: sbUser } = await sb
+          .from("users")
+          .select("id")
+          .eq("email", validatedData.email.toLowerCase())
+          .maybeSingle();
+        await sb
+          .from("CineXnema")
+          .upsert(
+            {
+              user_id: sbUser?.id || null,
+              email: validatedData.email.toLowerCase(),
+              displayName: validatedData.nome,
+              passwordHash: "",
+              subscriptionStatus: "inativo",
+              subscriptionStart: new Date().toISOString(),
+              comissaoPercentual: typeof existingUser.comissaoPercentual === "number" ? existingUser.comissaoPercentual : 70,
+            },
+            { onConflict: "email" },
+          );
+      } catch (e) {
+        console.warn("Supabase mirror (existing creator) skipped:", (e as any)?.message || e);
+      }
+
       return res.status(200).json({
         success: true,
         message: "Solicitação de criador registrada para usuário existente",
@@ -87,25 +148,67 @@ export const registerCreator: RequestHandler = async (req, res) => {
     const creator = new User(creatorData);
     await creator.save();
 
-    // Mirror creator into Supabase users table
+    // Mirror creator into Supabase users/creators/CineXnema tables
     try {
       const sb = getSupabaseAdmin();
       const password_hash = await bcrypt.hash(validatedData.password, 10);
+
+      // Upsert in users
       await sb
         .from("users")
-        .upsert({
-          email: validatedData.email.toLowerCase(),
-          name: validatedData.nome,
-          password_hash,
-          role: "creator",
-          is_premium: false,
-          subscription_status: "inactive",
-          subscription_plan: null,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "email" });
+        .upsert(
+          {
+            email: validatedData.email.toLowerCase(),
+            name: validatedData.nome,
+            password_hash,
+            role: "creator",
+            is_premium: false,
+            subscription_status: "inactive",
+            subscription_plan: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        );
+
+      // Upsert creators profile (pending)
+      await sb
+        .from("creators")
+        .upsert(
+          {
+            email: validatedData.email.toLowerCase(),
+            name: validatedData.nome,
+            bio: validatedData.description || "",
+            whatsapp: validatedData.whatsapp || "",
+            status: "pending",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        );
+
+      // Mirror to CineXnema table for platform-wide identity
+      const { data: sbUser } = await sb
+        .from("users")
+        .select("id")
+        .eq("email", validatedData.email.toLowerCase())
+        .maybeSingle();
+      await sb
+        .from("CineXnema")
+        .upsert(
+          {
+            user_id: sbUser?.id || null,
+            email: validatedData.email.toLowerCase(),
+            displayName: validatedData.nome,
+            passwordHash: "",
+            subscriptionStatus: "inativo",
+            subscriptionStart: new Date().toISOString(),
+            comissaoPercentual: 70,
+          },
+          { onConflict: "email" },
+        );
     } catch (e) {
-      console.warn("Supabase indisponível ou falha ao salvar criador em users:", (e as any)?.message || e);
+      console.warn("Supabase indisponível ou falha ao salvar criador em users/creators/CineXnema:", (e as any)?.message || e);
     }
 
     // Generate affiliate link immediately
