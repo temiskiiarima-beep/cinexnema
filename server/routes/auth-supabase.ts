@@ -385,12 +385,12 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
 
     if (!user && sb) {
       // Não permitir login se o usuário não existir nas tabelas
-      return res.status(404).json({ success: false, message: "Usuário não encontrado. Cadastre-se para continuar." });
+      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
     }
 
     if (!user && !sb) {
       // Sem conexão com Supabase e usuário não existe: negar login
-      return res.status(404).json({ success: false, message: "Usuário não encontrado. Cadastre-se para continuar." });
+      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
     }
 
     // Verificar senha (com ponte para Supabase Auth se necessário)
