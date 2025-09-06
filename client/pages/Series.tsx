@@ -112,6 +112,33 @@ export default function Series() {
     }
   ];
 
+  // Gera banners de propaganda para criadores (substitui imagens de teste)
+  const createAdBanner = (headline: string, sub: string, left: string, right: string) => {
+    const svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675' viewBox='0 0 1200 675'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${left}'/><stop offset='100%' stop-color='${right}'/></linearGradient></defs><rect width='1200' height='675' fill='url(#g)'/><g fill='white' font-family='system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif'><text x='60' y='320' font-size='64' font-weight='700'>${headline}</text><text x='60' y='390' font-size='36' opacity='0.95'>${sub}</text><text x='60' y='450' font-size='28' opacity='0.85'>Aguarde aprovação do Admin</text></g></svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  };
+
+  const colorPairs: [string, string][] = [
+    ["#FF5A00", "#7C3AED"],
+    ["#10B981", "#3B82F6"],
+    ["#F59E0B", "#EF4444"],
+    ["#8B5CF6", "#EC4899"],
+  ];
+
+  const seriesList = baseSeriesList.map((s, i) => {
+    if (s.title === "Between Heaven and Hell") return s;
+    const [c1, c2] = colorPairs[i % colorPairs.length];
+    return {
+      ...s,
+      image: createAdBanner(
+        "Espaço do Criador",
+        "Seu conteúdo aprovado aparecerá aqui",
+        c1,
+        c2
+      ),
+    };
+  });
+
   // Auto-rotation do carrossel
   useEffect(() => {
     if (!isAutoPlaying) return;
