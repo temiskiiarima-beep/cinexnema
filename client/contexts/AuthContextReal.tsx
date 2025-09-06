@@ -105,29 +105,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return;
       }
 
-      // Se backend indisponível, utilizar cache local imediatamente
-      if (!backendAvailable && storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-          return;
-        } catch {
-          // Se o cache estiver corrompido, efetuar logout
-          logout();
-          return;
-        }
+      // Não confiar em cache local sem validação do backend
+      if (!backendAvailable) {
+        logout();
+        return;
       }
 
-      // Se não houver token mas existir usuário salvo, usar direto
+      // Se não houver token, não autenticar
       if (!token) {
-        const su = localStorage.getItem("xnema_user");
-        if (su) {
-          try {
-            setUser(JSON.parse(su));
-            return;
-          } catch {
-            logout();
-          }
-        }
+        logout();
       }
     } catch (error) {
       console.warn("Falha ao verificar autenticação, usando cache local");
@@ -162,12 +148,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         body: JSON.stringify({ email, password }),
       });
       const data = await safeParse(response);
-      if (data && data.success && data.token && data.user) {
+      if (response.ok && data && data.success && data.token && data.user) {
         localStorage.setItem("xnema_token", data.token);
         localStorage.setItem("xnema_user", JSON.stringify(data.user));
         setUser(data.user);
         return true;
       }
+      // Falha no login: limpar qualquer sessão anterior
+      logout();
       return false;
     } catch (error) {
       console.error("Erro no login:", error);
