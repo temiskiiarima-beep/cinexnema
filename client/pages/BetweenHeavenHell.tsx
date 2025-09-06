@@ -105,7 +105,7 @@ export default function BetweenHeavenHell() {
                   className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4"
                   asChild
                 >
-                  <Link to="/subscribe">
+                  <Link to="/pricing">
                     <div className="flex items-center space-x-2">
                       <Play className="w-5 h-5" />
                       <span>Assinar para Assistir</span>
@@ -212,7 +212,7 @@ export default function BetweenHeavenHell() {
                   className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold"
                   asChild
                 >
-                  <Link to="/subscribe">
+                  <Link to="/pricing">
                     <div className="flex items-center space-x-2">
                       <Crown className="w-5 h-5" />
                       <span>Assinar para Assistir</span>
