@@ -182,7 +182,7 @@ export function Header() {
                 </Button>
                 <SubscribeButton
                   size="sm"
-                  className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-medium"
+                  className="bg-gradient-to-r from-cinexnema-accent to-cinexnema-highlight text-black font-semibold hover:opacity-90"
                 >
                   <div className="flex items-center space-x-2">
                     <Crown className="w-4 h-4" />
