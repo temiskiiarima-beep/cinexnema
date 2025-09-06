@@ -22,11 +22,10 @@ export default function SubscribeButton({
 
   const handleClick = () => {
     if (isAuthenticated && user) {
-      const target = getPaymentLink(user as any, plan);
-      navigate(target);
+      navigate(`/pricing?plan=${plan}`);
     } else {
-      const redirectTarget = `/payments?plan=${plan}`;
-      navigate(`/login?redirect=${encodeURIComponent(redirectTarget)}`);
+      const redirectTarget = `/pricing?plan=${plan}`;
+      navigate(`/login/subscriber?redirect=${encodeURIComponent(redirectTarget)}`);
     }
   };
 
