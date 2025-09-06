@@ -293,18 +293,24 @@ export const creatorLogin = async (req: Request, res: Response) => {
         const { getSupabaseAdmin } = require("../utils/supabaseClient");
         const sb = getSupabaseAdmin();
         const emailNorm = email.toLowerCase().trim();
-        const { data: sbUser } = await sb
-          .from("users")
-          .select("id,email,role,password_hash")
-          .ilike("email", emailNorm)
-          .maybeSingle();
 
-        if (!sbUser) {
+        const [{ data: sbUser }, { data: sbCreator }] = await Promise.all([
+          sb.from("users").select("id,email,role,password_hash").ilike("email", emailNorm).maybeSingle(),
+          sb.from("creators").select("id,email,status,created_at").ilike("email", emailNorm).maybeSingle(),
+        ]);
+
+        if (!sbUser && !sbCreator) {
           return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
         }
 
+        // Determinar role esperada
+        const userRoleStr = String(sbUser?.role || "").toLowerCase();
+        const isCreator = !!sbCreator || userRoleStr.includes("creator");
+        const roleForToken = isCreator ? "creator" : (userRoleStr || "subscriber");
+
+        // Validar credenciais
         let credentialsOk = false;
-        if (sbUser.password_hash) {
+        if (sbUser?.password_hash) {
           credentialsOk = await bcrypt.compare(password, sbUser.password_hash);
         }
         if (!credentialsOk) {
@@ -317,27 +323,25 @@ export const creatorLogin = async (req: Request, res: Response) => {
             credentialsOk = !!result.data?.user;
           }
         }
-
         if (!credentialsOk) {
           return res.status(401).json({ success: false, message: "Senha incorreta" });
         }
 
-        // Credenciais válidas no Supabase: emitir token sem criar usuário local
-        const roleForToken = "creator";
-        const token = generateToken(sbUser.id || emailNorm, emailNorm, roleForToken);
-        return res.json({
-          success: true,
-          token,
-          user: {
-            id: sbUser.id || emailNorm,
-            email: emailNorm,
-            name: emailNorm.split("@")[0],
-            role: roleForToken,
-            creatorProfile: { status: "pending", bio: "", portfolio: "" },
-          },
-        });
+        // Emitir token com a role correta e sem auto-criação local
+        const idClaim = (sbUser?.id || sbCreator?.id || emailNorm);
+        const token = generateToken(idClaim, emailNorm, roleForToken);
+        const userResponse: any = {
+          id: idClaim,
+          email: emailNorm,
+          name: emailNorm.split("@")[0],
+          role: roleForToken,
+        };
+        if (roleForToken === "creator") {
+          userResponse.creatorProfile = { status: sbCreator?.status || "pending", bio: "", portfolio: "" };
+        }
+        return res.json({ success: true, token, user: userResponse });
       } catch (e) {
-        console.warn("⚠️ Supabase indisponível para login de criador:", (e as any)?.message);
+        console.warn("⚠️ Supabase indisponível para login:", (e as any)?.message);
         return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
       }
     }
