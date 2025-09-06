@@ -62,9 +62,9 @@ export default function SubscriberLogin() {
     try {
       console.log("🔐 Tentando login...");
 
-      const ok = await login(formData.email.trim(), formData.password);
+      const result = await login(formData.email.trim(), formData.password);
 
-      if (ok) {
+      if (result.ok) {
         const stored = localStorage.getItem("xnema_user");
         const u = stored ? JSON.parse(stored) : null;
         if (!u) {
@@ -84,6 +84,11 @@ export default function SubscriberLogin() {
           }
         }, 800);
       } else {
+        // Mensagens específicas do backend
+        if (result.status === 404 && (result.message || "").toLowerCase().includes("usuario nao cadastrado")) {
+          setError("usuario nao cadastrado");
+          return;
+        }
         // Se falhar, verificar se é conta filho
         try {
           const resp = await fetch(`/api/child_accounts/check?email=${encodeURIComponent(formData.email.trim())}`);
@@ -93,7 +98,7 @@ export default function SubscriberLogin() {
             return;
           }
         } catch {}
-        setError("Email ou senha incorretos");
+        setError(result.message || "Email ou senha incorretos");
       }
     } catch (error) {
       console.error("❌ Erro no login:", error);
