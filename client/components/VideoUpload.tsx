@@ -277,8 +277,7 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
       if (created.uploadUrl) {
         xhr.open("PUT", created.uploadUrl, true);
-        const ctype = selectedFile.type || "application/octet-stream";
-        try { xhr.setRequestHeader("Content-Type", ctype); } catch {}
+        // Do not set Content-Type: let the browser handle it for raw File uploads
       } else {
         const token = localStorage.getItem("xnema_token");
         xhr.open("POST", `/api/apivideo/upload/${created.videoId}`, true);
