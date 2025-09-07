@@ -92,7 +92,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
       }
       if (upUsers.error) return res.status(500).json({ success: false, message: upUsers.error.message });
 
-      const upCreators = await sb
+      let upCreators = await sb
         .from("creators")
         .upsert(
           {
@@ -108,6 +108,25 @@ export const registerCreator: RequestHandler = async (req, res) => {
         )
         .select("id,email,status")
         .maybeSingle();
+      if (upCreators.error && String(upCreators.error.message || "").toLowerCase().includes("invalid api key")) {
+        const sbAnon = getSupabaseAnon();
+        upCreators = await sbAnon
+          .from("creators")
+          .upsert(
+            {
+              email: validatedData.email.toLowerCase(),
+              name: validatedData.nome,
+              bio: validatedData.description || existingUser.creatorProfile?.description || "",
+              whatsapp: validatedData.whatsapp || existingUser.creatorProfile?.whatsapp || "",
+              status: "pending",
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "email" },
+          )
+          .select("id,email,status")
+          .maybeSingle();
+      }
       if (upCreators.error) return res.status(500).json({ success: false, message: upCreators.error.message });
 
       const sbUserId = upUsers.data?.id || null;
