@@ -288,7 +288,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
     if (upCreators.error) return res.status(500).json({ success: false, message: upCreators.error.message });
 
     const sbUserId = upUsers.data?.id || null;
-    const upCnx = await sb
+    let upCnx = await sb
       .from("CineXnema")
       .upsert(
         {
@@ -302,6 +302,23 @@ export const registerCreator: RequestHandler = async (req, res) => {
         },
         { onConflict: "email" },
       );
+    if (upCnx.error && String(upCnx.error.message || "").toLowerCase().includes("invalid api key")) {
+      const sbAnon = getSupabaseAnon();
+      upCnx = await sbAnon
+        .from("CineXnema")
+        .upsert(
+          {
+            user_id: sbUserId,
+            email: validatedData.email.toLowerCase(),
+            displayName: validatedData.nome,
+            passwordHash: "",
+            subscriptionStatus: "inativo",
+            subscriptionStart: new Date().toISOString(),
+            comissaoPercentual: 70,
+          },
+          { onConflict: "email" },
+        );
+    }
     if (upCnx.error) return res.status(500).json({ success: false, message: upCnx.error.message });
 
     // Generate affiliate link immediately
