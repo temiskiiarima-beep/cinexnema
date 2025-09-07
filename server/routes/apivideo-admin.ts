@@ -27,8 +27,25 @@ export const setMyApiVideoToken: RequestHandler = async (req, res) => {
     if (!userId) return res.status(401).json({ success: false, message: "Usuário não autenticado" });
     const { token } = req.body as any;
     if (!token) return res.status(400).json({ success: false, message: "token é obrigatório" });
+
+    // Se vier uma API key (api_ ou sandbox_), trocamos por access token
+    let toSave = token;
+    if (/^api_|^sandbox_/i.test(token)) {
+      try {
+        const resp = await fetch(`${process.env.API_VIDEO_BASE_URL || "https://ws.api.video"}/auth/api-key`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ apiKey: token }),
+        });
+        const j = await resp.json();
+        if (resp.ok && (j?.access_token || j?.token)) {
+          toSave = j.access_token || j.token;
+        }
+      } catch {}
+    }
+
     const sb = getSupabaseAdmin();
-    const { error } = await sb.from("users").update({ apivideo_token: token }).eq("id", userId);
+    const { error } = await sb.from("users").update({ apivideo_token: toSave }).eq("id", userId);
     if (error) return res.status(500).json({ success: false, message: error.message });
     res.json({ success: true });
   } catch (e: any) {
