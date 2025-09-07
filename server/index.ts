@@ -907,7 +907,13 @@ export function createServer() {
   app.post("/api/apivideo/create", authenticateToken, apivideoCreate);
   app.post("/api/apivideo/upload/:videoId", authenticateToken, (req, res, next) => {
     apivideoMulter.single("file")(req as any, res as any, (err: any) => {
-      if (err) return res.status(400).json({ success: false, message: String(err?.message || err) });
+      if (err) {
+        const code = (err as any)?.code;
+        if (code === "LIMIT_FILE_SIZE") {
+          return res.status(413).json({ success: false, message: "Arquivo muito grande para upload via servidor. Tente um arquivo menor." });
+        }
+        return res.status(400).json({ success: false, message: String(err?.message || err) });
+      }
       next();
     });
   }, apivideoUploadSource);
