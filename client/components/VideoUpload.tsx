@@ -272,17 +272,12 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
       const created = await doCreate();
       contentId = created.contentId;
+      if (!created.uploadUrl) throw new Error("Não foi possível obter o uploadUrl do api.video");
+
       const xhr = new XMLHttpRequest();
       progressStartRef.current = { t: Date.now(), loaded: 0 };
-
-      if (created.uploadUrl) {
-        xhr.open("PUT", created.uploadUrl, true);
-        // Do not set Content-Type: let the browser handle it for raw File uploads
-      } else {
-        const token = localStorage.getItem("xnema_token");
-        xhr.open("POST", `/api/apivideo/upload/${created.videoId}`, true);
-        if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-      }
+      xhr.open("PUT", created.uploadUrl, true);
+      // Do not set Content-Type: let the browser handle it for raw File uploads
       xhr.upload.onprogress = (evt) => {
         if (!evt.lengthComputable) return;
         const total = Math.max(1, evt.total);
@@ -351,13 +346,7 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
         }
       };
 
-      if (created.uploadUrl) {
-        xhr.send(selectedFile as any);
-      } else {
-        const fd = new FormData();
-        fd.append("file", selectedFile, selectedFile.name || "video.mp4");
-        xhr.send(fd as any);
-      }
+      xhr.send(selectedFile as any);
     } catch (error) {
       console.error("Upload error:", error);
       const errorMessage = error instanceof Error ? error.message : "Erro no upload";
