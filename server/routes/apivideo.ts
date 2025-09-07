@@ -41,8 +41,8 @@ async function resolveApiVideoToken(userId?: string) {
   // 1) Environment: allow API key (starting with 'api_' or 'sandbox_') or ready access token (JWT-like)
   const envKeyOrToken = process.env.API_VIDEO_API_KEY || process.env.APIVIDEO_API_KEY || process.env.APIVIDEO_ACCESS_TOKEN || process.env.API_VIDEO_ACCESS_TOKEN;
   if (envKeyOrToken) {
-    // If looks like API key (no JWT dots) or starts with api_/sandbox_, exchange
-    if (!envKeyOrToken.includes(".") || /^api_|^sandbox_/i.test(envKeyOrToken)) {
+    // If looks like API key (starts with api_/sandbox_), exchange for access token
+    if (/^api_|^sandbox_/i.test(envKeyOrToken)) {
       const t = await exchangeApiKeyForToken(envKeyOrToken);
       if (t) return t;
     }
@@ -56,7 +56,7 @@ async function resolveApiVideoToken(userId?: string) {
     const { data } = await sb.from("users").select("apivideo_token").eq("id", userId).maybeSingle();
     const val = (data as any)?.apivideo_token || null;
     if (!val) return null;
-    if (!val.includes(".") || /^api_|^sandbox_/i.test(val)) {
+    if (/^api_|^sandbox_/i.test(val)) {
       const t = await exchangeApiKeyForToken(val);
       if (t) return t;
     }
@@ -219,9 +219,7 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     if (!access) return res.status(400).json({ success: false, message: "CONFIG_MISSING: API_VIDEO_API_KEY or users.apivideo_token" });
 
     const ttlSec = Math.max(300, Math.min(24 * 3600, Number((req.body as any)?.ttl) || 3600));
-    const origin = (req.headers as any)?.origin || null;
     const bodyPayload: any = { ttl: ttlSec };
-    if (origin) bodyPayload.cors = [origin];
     const r = await fetch(`https://ws.api.video/upload-tokens`, {
       method: "POST",
       headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
