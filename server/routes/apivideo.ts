@@ -49,18 +49,33 @@ export const createVideo: RequestHandler = async (req, res) => {
     if (typeof transcriptSummary !== "undefined") createPayload.transcriptSummary = Boolean(transcriptSummary);
     if (Array.isArray(transcriptSummaryAttributes)) createPayload.transcriptSummaryAttributes = transcriptSummaryAttributes.filter(Boolean);
 
-    const resp = await fetch(`${API_BASE}/videos`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(createPayload),
-    });
-    const data = await resp.json();
+    async function postCreate(payload: any) {
+      const r = await fetch(`${API_BASE}/videos`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const raw = await r.text();
+      let j: any = {};
+      try { j = raw ? JSON.parse(raw) : {}; } catch { j = {}; }
+      return { resp: r, data: j, raw };
+    }
+
+    let { resp, data, raw } = await postCreate(createPayload);
+    if (!resp.ok && resp.status === 400) {
+      // Fallback: tentar payload mínimo (algumas contas não suportam transcript/summary)
+      const minimal = { title, description };
+      const retried = await postCreate(minimal);
+      resp = retried.resp; data = retried.data; raw = retried.raw;
+    }
+
     if (!resp.ok) {
-      return res.status(resp.status).json({ success: false, message: data?.message || "Falha ao criar vídeo", error: data });
+      const msg = data?.message || data?.error || (raw && raw.slice(0, 300)) || "Falha ao criar vídeo";
+      return res.status(resp.status).json({ success: false, message: msg, error: data || raw });
     }
 
     const videoId = data?.videoId || data?.video?.videoId;
