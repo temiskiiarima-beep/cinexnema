@@ -213,15 +213,31 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
     try {
       // Helper to create video and auto-configure api.video token if missing
       const getUploadUrl = async (): Promise<string> => {
-        const r = await fetch("/api/apivideo/upload-token", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
-          },
-          body: JSON.stringify({ ttl: 3600 }),
-        });
-        let j: any = {}; try { j = await r.json(); } catch { j = {}; }
+        const req = async () => {
+          const r = await fetch("/api/apivideo/upload-token", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
+            },
+            body: JSON.stringify({ ttl: 3600 }),
+          });
+          let j: any = {}; try { j = await r.json(); } catch { j = {}; }
+          return { r, j } as const;
+        };
+        let { r, j } = await req();
+        if (!r.ok && typeof j?.message === "string" && j.message.includes("CONFIG_MISSING")) {
+          const token = window.prompt("Cole sua chave API do api.video (começa com 'api_' ou 'sandbox_'):")?.trim();
+          if (token) {
+            const save = await fetch("/api/apivideo/token", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("xnema_token")}` },
+              body: JSON.stringify({ token }),
+            });
+            try { await save.json(); } catch {}
+            ({ r, j } = await req());
+          }
+        }
         if (!r.ok) throw new Error(j?.message || `Falha ao obter uploadUrl (status ${r.status})`);
         const url = j?.uploadUrl as string;
         if (!url) throw new Error("Não foi possível obter o uploadUrl do api.video");
