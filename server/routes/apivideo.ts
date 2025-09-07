@@ -40,12 +40,13 @@ async function resolveApiVideoToken(userId?: string) {
   // 1) Environment: allow API key (starting with 'api_' or 'sandbox_') or ready access token (JWT-like)
   const envKeyOrToken = process.env.API_VIDEO_API_KEY || process.env.APIVIDEO_API_KEY || process.env.APIVIDEO_ACCESS_TOKEN || process.env.API_VIDEO_ACCESS_TOKEN;
   if (envKeyOrToken) {
-    if (/^api_|^sandbox_/i.test(envKeyOrToken)) {
+    // If looks like API key (no JWT dots) or starts with api_/sandbox_, exchange
+    if (!envKeyOrToken.includes(".") || /^api_|^sandbox_/i.test(envKeyOrToken)) {
       const t = await exchangeApiKeyForToken(envKeyOrToken);
       if (t) return t;
-    } else {
-      return envKeyOrToken;
     }
+    // Otherwise treat as ready access token
+    return envKeyOrToken;
   }
   // 2) User-specific value in Supabase
   if (!userId) return null;
@@ -54,9 +55,9 @@ async function resolveApiVideoToken(userId?: string) {
     const { data } = await sb.from("users").select("apivideo_token").eq("id", userId).maybeSingle();
     const val = (data as any)?.apivideo_token || null;
     if (!val) return null;
-    if (/^api_|^sandbox_/i.test(val)) {
+    if (!val.includes(".") || /^api_|^sandbox_/i.test(val)) {
       const t = await exchangeApiKeyForToken(val);
-      return t;
+      if (t) return t;
     }
     return val;
   } catch {
