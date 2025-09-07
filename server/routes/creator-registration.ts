@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import User from "../models/User";
 import { z } from "zod";
-import { getSupabaseAdmin } from "../utils/supabaseClient";
+import { getSupabaseAdmin, getSupabaseAnon } from "../utils/supabaseClient";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../middleware/auth";
 
