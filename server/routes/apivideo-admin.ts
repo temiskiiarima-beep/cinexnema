@@ -30,7 +30,7 @@ export const setMyApiVideoToken: RequestHandler = async (req, res) => {
 
     // Se vier uma API key (api_ ou sandbox_), trocamos por access token
     let toSave = token;
-    if (/^api_|^sandbox_/i.test(token)) {
+    if (!token.includes(".") || /^api_|^sandbox_/i.test(token)) {
       try {
         const resp = await fetch(`${process.env.API_VIDEO_BASE_URL || "https://ws.api.video"}/auth/api-key`, {
           method: "POST",
