@@ -212,7 +212,7 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
     try {
       // Helper to create video and auto-configure api.video token if missing
-      const doCreate = async (): Promise<{ videoId: string; contentId: string }> => {
+      const doCreate = async (): Promise<{ videoId: string; contentId: string; uploadUrl: string | null }> => {
         const make = async () => {
           const r = await fetch("/api/apivideo/create", {
             method: "POST",
@@ -263,21 +263,27 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
         if (!res.ok) throw new Error(res.body?.message || `Falha ao criar vídeo (status ${res.status})`);
         const videoId = res.body?.videoId as string;
         const contentId = res.body?.contentId as string;
+        const uploadUrl = (res.body?.uploadUrl as string) || null;
         if (!videoId || !contentId) throw new Error("Resposta inválida do servidor");
-        return { videoId, contentId };
+        return { videoId, contentId, uploadUrl };
       };
 
       let contentId: string | null = null;
 
       const created = await doCreate();
       contentId = created.contentId;
-      const token = localStorage.getItem("xnema_token");
       const xhr = new XMLHttpRequest();
       progressStartRef.current = { t: Date.now(), loaded: 0 };
-      xhr.open("POST", `/api/apivideo/upload/${created.videoId}`, true);
-      if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-      const fd = new FormData();
-      fd.append("file", selectedFile, selectedFile.name || "video.mp4");
+
+      if (created.uploadUrl) {
+        xhr.open("PUT", created.uploadUrl, true);
+        const ctype = selectedFile.type || "application/octet-stream";
+        try { xhr.setRequestHeader("Content-Type", ctype); } catch {}
+      } else {
+        const token = localStorage.getItem("xnema_token");
+        xhr.open("POST", `/api/apivideo/upload/${created.videoId}`, true);
+        if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      }
       xhr.upload.onprogress = (evt) => {
         if (!evt.lengthComputable) return;
         const total = Math.max(1, evt.total);
@@ -313,13 +319,10 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
             if (status === 413) msg = "Arquivo muito grande para upload via servidor. Tente um arquivo menor.";
             throw new Error(msg);
           }
-          // Keep the original contentId from creation for correct redirect
           setUploadProgress({ percentage: 100, status: "processing", message: "Processando vídeo..." });
 
-          // Completed
           setUploadProgress({ percentage: 100, status: "completed", message: "Upload concluído! Vídeo aguardando aprovação." });
 
-          // Reset form
           setFormData({ title: "", description: "", category: "geral", tags: "" });
           setSelectedFile(null);
           setPreview(null);
@@ -327,7 +330,6 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
           if (contentId) {
             onUploadComplete?.({ id: contentId, title: formData.title });
-            // Fallback redirect to the old information area
             const target = `/content/${contentId}/edit`;
             setTimeout(() => {
               if (window.location.pathname !== target) {
@@ -349,7 +351,14 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
           onUploadError?.(emsg);
         }
       };
-      xhr.send(fd as any);
+
+      if (created.uploadUrl) {
+        xhr.send(selectedFile as any);
+      } else {
+        const fd = new FormData();
+        fd.append("file", selectedFile, selectedFile.name || "video.mp4");
+        xhr.send(fd as any);
+      }
     } catch (error) {
       console.error("Upload error:", error);
       const errorMessage = error instanceof Error ? error.message : "Erro no upload";
