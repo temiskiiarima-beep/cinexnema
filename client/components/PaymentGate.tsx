@@ -65,7 +65,7 @@ export function PaymentGate({
             description || "Acesso exclusivo para criadores aprovados",
           badge: "Criadores",
           buttonText: "Solicitar Acesso",
-          buttonAction: () => navigate("/creator-login"),
+          buttonAction: () => navigate("/register/creator"),
         };
 
       case "video":
@@ -227,7 +227,7 @@ export function InlinePaymentGate({
 
   const handleClick = () => {
     if (contentType === "creator") {
-      navigate("/creator-login");
+      navigate("/register/creator");
     } else {
       navigate("/pricing?plan=monthly");
     }
