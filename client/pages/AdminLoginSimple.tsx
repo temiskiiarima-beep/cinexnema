@@ -86,7 +86,7 @@ export default function AdminLoginSimple() {
         setError(data.message || "Erro no login de admin");
       }
     } catch (error) {
-      console.error("❌ Erro no login:", error);
+      console.error("��� Erro no login:", error);
       setError("Erro de conexão. Tente novamente.");
     } finally {
       setIsLoading(false);
@@ -291,7 +291,7 @@ export default function AdminLoginSimple() {
                 </Button>
                 <Button
                   variant="ghost"
-                  onClick={() => navigate("/creator-login")}
+                  onClick={() => navigate("/register/creator")}
                   className="text-sm text-slate-400 hover:text-slate-200"
                 >
                   Área Criador
