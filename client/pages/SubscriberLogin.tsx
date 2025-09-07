@@ -251,7 +251,7 @@ export default function SubscriberLogin() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => navigate("/creator-login")}
+                  onClick={() => navigate("/register/creator")}
                   className="text-sm border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white"
                 >
                   Área do Criador
