@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs";
 import { getSupabaseAdmin } from "../utils/supabaseClient";
 import ContentModel from "./content";
+import { FormData as NodeFetchFormData, fileFrom } from "node-fetch";
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -176,14 +177,9 @@ export const uploadSource: RequestHandler = async (req, res) => {
     if (!videoId) return res.status(400).json({ success: false, message: "videoId é obrigatório" });
     if (!file) return res.status(400).json({ success: false, message: "Arquivo não enviado" });
 
-    const stream = fs.createReadStream(file.path);
-    const form = new FormData();
-    try {
-      (form as any).append("file", stream as any, file.originalname || "video.mp4");
-    } catch {
-      // Fallback without filename option
-      (form as any).append("file", stream as any);
-    }
+    const form = new NodeFetchFormData();
+    const nfFile = await fileFrom(file.path, file.mimetype || "application/octet-stream");
+    (form as any).append("file", nfFile as any, file.originalname || "video.mp4");
 
     const resp = await fetch(`${API_BASE}/videos/${videoId}/source`, {
       method: "POST",
