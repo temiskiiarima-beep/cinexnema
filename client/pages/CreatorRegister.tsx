@@ -76,7 +76,29 @@ export default function CreatorRegister() {
         return;
       }
 
-      // Auto-login do criador imediatamente após cadastro
+      // Se backend já retornar token/usuário, usar diretamente
+      if (data?.token && data?.user) {
+        localStorage.setItem("xnema_token", data.token);
+        const transformedUser = {
+          id: data.user.id,
+          user_id: data.user.id,
+          email: data.user.email,
+          username: data.user.name || data.user.email.split("@")[0],
+          displayName: data.user.name || data.user.email.split("@")[0],
+          bio: "",
+          subscriptionStatus: "inativo",
+          name: data.user.name || data.user.email.split("@")[0],
+          assinante: false,
+          role: data.user.role || "creator",
+        } as any;
+        setUser(transformedUser);
+        localStorage.setItem("xnema_user", JSON.stringify(transformedUser));
+        setSuccess("Cadastro realizado! Redirecionando para o painel...");
+        setTimeout(() => navigate("/creator-portal"), 700);
+        return;
+      }
+
+      // Auto-login do criador imediatamente após cadastro (fallback)
       try {
         const loginResp = await fetch("/api/auth/login-creator", {
           method: "POST",
@@ -104,15 +126,15 @@ export default function CreatorRegister() {
           setUser(transformedUser);
           localStorage.setItem("xnema_user", JSON.stringify(transformedUser));
           setSuccess("Cadastro realizado! Redirecionando para o painel...");
-          setTimeout(() => navigate("/creator-portal"), 800);
+          setTimeout(() => navigate("/creator-portal"), 700);
         } else {
           // Se não logar, ainda assim ir ao painel; lá exigirá autenticação
-          setSuccess("Cadastro enviado! Redirecionando para o painel...");
-          setTimeout(() => navigate("/creator-portal"), 800);
+          setSuccess("Cadastro realizado! Redirecionando para o painel...");
+          setTimeout(() => navigate("/creator-portal"), 700);
         }
       } catch {
-        setSuccess("Cadastro enviado! Redirecionando para o painel...");
-        setTimeout(() => navigate("/creator-portal"), 800);
+        setSuccess("Cadastro realizado! Redirecionando para o painel...");
+        setTimeout(() => navigate("/creator-portal"), 700);
       }
     } catch (e) {
       setError("Erro de conexão. Tente novamente.");
