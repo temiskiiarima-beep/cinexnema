@@ -226,7 +226,7 @@ export const getUploadToken: RequestHandler = async (req, res) => {
       body: JSON.stringify(bodyPayload),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || "Falha ao criar upload token" });
+    if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || j?.title || j?.type || "Falha ao criar upload token", details: j });
     const token = j?.token;
     if (!token) return res.status(500).json({ success: false, message: "Resposta inválida do api.video (upload token)" });
     const uploadUrl = `https://ws.api.video/upload?token=${encodeURIComponent(token)}`;
