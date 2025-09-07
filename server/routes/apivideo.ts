@@ -219,10 +219,13 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     if (!access) return res.status(400).json({ success: false, message: "CONFIG_MISSING: API_VIDEO_API_KEY or users.apivideo_token" });
 
     const ttlSec = Math.max(300, Math.min(24 * 3600, Number((req.body as any)?.ttl) || 3600));
+    const origin = (req.headers as any)?.origin || null;
+    const bodyPayload: any = { ttl: ttlSec };
+    if (origin) bodyPayload.cors = [origin];
     const r = await fetch(`${API_BASE}/upload-tokens`, {
       method: "POST",
       headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ ttl: ttlSec }),
+      body: JSON.stringify(bodyPayload),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || "Falha ao criar upload token" });
