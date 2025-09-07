@@ -212,10 +212,92 @@ export const uploadSource: RequestHandler = async (req, res) => {
   }
 };
 
+export const getUploadToken: RequestHandler = async (req, res) => {
+  try {
+    const userId = (req as any).userId as string | undefined;
+    const access = await resolveApiVideoToken(userId);
+    if (!access) return res.status(400).json({ success: false, message: "CONFIG_MISSING: API_VIDEO_API_KEY or users.apivideo_token" });
+
+    const API_WS_BASE = "https://ws.api.video";
+    const ttlSec = Math.max(300, Math.min(24 * 3600, Number((req.body as any)?.ttl) || 3600));
+    const r = await fetch(`${API_WS_BASE}/upload-tokens`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ ttl: ttlSec }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || "Falha ao criar upload token" });
+    const token = j?.token;
+    if (!token) return res.status(500).json({ success: false, message: "Resposta inválida do api.video (upload token)" });
+    const uploadUrl = `${API_WS_BASE}/upload?token=${encodeURIComponent(token)}`;
+    return res.json({ success: true, uploadUrl, token });
+  } catch (e: any) {
+    return res.status(500).json({ success: false, message: e?.message || "Erro interno" });
+  }
+};
+
+export const finalizeUpload: RequestHandler = async (req, res) => {
+  try {
+    const userId = (req as any).userId as string | undefined;
+    if (!userId) return res.status(401).json({ success: false, message: "Usuário não autenticado" });
+    const access = await resolveApiVideoToken(userId);
+    if (!access) return res.status(400).json({ success: false, message: "CONFIG_MISSING: API_VIDEO_API_KEY or users.apivideo_token" });
+
+    const { videoId, title, description, category, tags } = (req.body as any) || {};
+    if (!videoId) return res.status(400).json({ success: false, message: "videoId é obrigatório" });
+
+    // Best-effort: update metadata at api.video
+    try {
+      await fetch(`${API_BASE}/videos/${videoId}`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description }),
+      });
+    } catch {}
+
+    // Create local content record
+    const content = new (ContentModel as any)({
+      title: title || "Vídeo",
+      description: description || "",
+      category: category || "geral",
+      tags: Array.isArray(tags) ? tags : String(tags || "").split(",").map((t: string) => t.trim()).filter(Boolean),
+      creatorId: userId,
+      status: "pending",
+      videoUrl: `https://embed.api.video/vod/${videoId}`,
+      thumbnailUrl: `https://cdn.api.video/vod/${videoId}/thumbnail.jpg`,
+      muxAssetId: null,
+      muxPlaybackId: null,
+      muxUploadId: null,
+    } as any);
+    await content.save();
+
+    try {
+      const sb = getSupabaseAdmin();
+      await sb.from("content").upsert({
+        id: content._id,
+        title: content.title,
+        description: content.description,
+        category: content.category,
+        tags: content.tags,
+        creator_id: content.creatorId,
+        status: content.status,
+        video_url: content.videoUrl,
+        thumbnail_url: content.thumbnailUrl,
+        created_at: content.createdAt,
+        upload_date: new Date(),
+      }, { onConflict: "id" });
+    } catch {}
+
+    return res.json({ success: true, contentId: content._id });
+  } catch (e: any) {
+    return res.status(500).json({ success: false, message: e?.message || "Erro interno" });
+  }
+};
+
 export const getMyAnalytics: RequestHandler = async (req, res) => {
   try {
     const userId = (req as any).userId as string | undefined;
-    if (!userId) return res.status(401).json({ success: false, message: "Usuário n��o autenticado" });
+    if (!userId) return res.status(401).json({ success: false, message: "Usuário não autenticado" });
 
     // Resolve token (user-specific or env fallback)
     const token = await resolveApiVideoToken(userId);
