@@ -212,72 +212,27 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
     try {
       // Helper to create video and auto-configure api.video token if missing
-      const doCreate = async (): Promise<{ videoId: string; contentId: string; uploadUrl: string | null }> => {
-        const make = async () => {
-          const r = await fetch("/api/apivideo/create", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
-            },
-            body: JSON.stringify({
-              title: formData.title.trim(),
-              description: formData.description.trim(),
-              category: formData.category,
-              tags: formData.tags
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-              transcript: true,
-              transcriptSummary: true,
-              transcriptSummaryAttributes: ["abstract", "takeaways"],
-            }),
-          });
-          let j: any = {};
-          try {
-            j = await r.json();
-          } catch {
-            j = {};
-          }
-          return { ok: r.ok, status: r.status, body: j } as any;
-        };
-
-        let res = await make();
-        if (!res.ok && (res.body?.message || "").includes("CONFIG_MISSING")) {
-          const token = window.prompt("Cole sua chave API do api.video para habilitar uploads (começa com 'api_'):")?.trim();
-          if (token) {
-            const save = await fetch("/api/apivideo/token", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("xnema_token")}` },
-              body: JSON.stringify({ token }),
-            });
-            if (!save.ok) {
-              let j: any = {};
-              try { j = await save.json(); } catch { j = {}; }
-              throw new Error(j?.message || "Falha ao salvar token api.video");
-            }
-            // Retry create after saving token
-            res = await make();
-          }
-        }
-        if (!res.ok) throw new Error(res.body?.message || `Falha ao criar vídeo (status ${res.status})`);
-        const videoId = res.body?.videoId as string;
-        const contentId = res.body?.contentId as string;
-        const uploadUrl = (res.body?.uploadUrl as string) || null;
-        if (!videoId || !contentId) throw new Error("Resposta inválida do servidor");
-        return { videoId, contentId, uploadUrl };
+      const getUploadUrl = async (): Promise<string> => {
+        const r = await fetch("/api/apivideo/upload-token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
+          },
+          body: JSON.stringify({ ttl: 3600 }),
+        });
+        let j: any = {}; try { j = await r.json(); } catch { j = {}; }
+        if (!r.ok) throw new Error(j?.message || `Falha ao obter uploadUrl (status ${r.status})`);
+        const url = j?.uploadUrl as string;
+        if (!url) throw new Error("Não foi possível obter o uploadUrl do api.video");
+        return url;
       };
 
-      let contentId: string | null = null;
-
-      const created = await doCreate();
-      contentId = created.contentId;
-      if (!created.uploadUrl) throw new Error("Não foi possível obter o uploadUrl do api.video");
+      const uploadUrl = await getUploadUrl();
 
       const xhr = new XMLHttpRequest();
       progressStartRef.current = { t: Date.now(), loaded: 0 };
-      xhr.open("PUT", created.uploadUrl, true);
-      // Do not set Content-Type: let the browser handle it for raw File uploads
+      xhr.open("POST", uploadUrl, true);
       xhr.upload.onprogress = (evt) => {
         if (!evt.lengthComputable) return;
         const total = Math.max(1, evt.total);
@@ -313,7 +268,24 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
             if (status === 413) msg = "Arquivo muito grande para upload via servidor. Tente um arquivo menor.";
             throw new Error(msg);
           }
-          setUploadProgress({ percentage: 100, status: "processing", message: "Processando vídeo..." });
+
+          const videoId = data?.videoId || data?.video?.videoId || data?.video?.video_id || data?.data?.videoId;
+          if (!videoId) throw new Error("Não foi possível identificar o videoId retornado pelo api.video");
+
+          const finalize = await fetch("/api/apivideo/finalize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("xnema_token")}` },
+            body: JSON.stringify({
+              videoId,
+              title: formData.title.trim(),
+              description: formData.description.trim(),
+              category: formData.category,
+              tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+            }),
+          });
+          const fjson = await finalize.json().catch(() => ({} as any));
+          if (!finalize.ok) throw new Error(fjson?.message || "Falha ao finalizar upload");
+          const newContentId = fjson?.contentId as string;
 
           setUploadProgress({ percentage: 100, status: "completed", message: "Upload concluído! Vídeo aguardando aprovação." });
 
@@ -322,9 +294,9 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
           setPreview(null);
           if (fileInputRef.current) fileInputRef.current.value = "";
 
-          if (contentId) {
-            onUploadComplete?.({ id: contentId, title: formData.title });
-            const target = `/content/${contentId}/edit`;
+          if (newContentId) {
+            onUploadComplete?.({ id: newContentId, title: formData.title });
+            const target = `/content/${newContentId}/edit`;
             setTimeout(() => {
               if (window.location.pathname !== target) {
                 window.location.href = target;
@@ -346,7 +318,9 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
         }
       };
 
-      xhr.send(selectedFile as any);
+      const fd = new FormData();
+      fd.append("file", selectedFile, selectedFile.name || "video.mp4");
+      xhr.send(fd as any);
     } catch (error) {
       console.error("Upload error:", error);
       const errorMessage = error instanceof Error ? error.message : "Erro no upload";
