@@ -176,10 +176,14 @@ export const uploadSource: RequestHandler = async (req, res) => {
     if (!videoId) return res.status(400).json({ success: false, message: "videoId é obrigatório" });
     if (!file) return res.status(400).json({ success: false, message: "Arquivo não enviado" });
 
-    const buf = fs.readFileSync(file.path);
-    const blob = new Blob([buf], { type: file.mimetype || "application/octet-stream" });
+    const stream = fs.createReadStream(file.path);
     const form = new FormData();
-    form.append("file", blob, file.originalname || "video.mp4");
+    try {
+      (form as any).append("file", stream as any, file.originalname || "video.mp4");
+    } catch {
+      // Fallback without filename option
+      (form as any).append("file", stream as any);
+    }
 
     const resp = await fetch(`${API_BASE}/videos/${videoId}/source`, {
       method: "POST",
