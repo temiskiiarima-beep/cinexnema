@@ -14,8 +14,11 @@ export const useContentAccess = (): ContentAccessInfo => {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
-  const [creatorGraceMonthsLeft, setCreatorGraceMonthsLeft] = useState<number>(0);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(
+    null,
+  );
+  const [creatorGraceMonthsLeft, setCreatorGraceMonthsLeft] =
+    useState<number>(0);
   const [subscriptionDetails, setSubscriptionDetails] = useState<any>(null);
 
   useEffect(() => {
@@ -47,7 +50,9 @@ export const useContentAccess = (): ContentAccessInfo => {
         if (resp.ok) {
           const data = await resp.json();
           const u = data?.user || {};
-          const isActive = Boolean(u?.isPremium) || String(u?.subscriptionStatus || "").toLowerCase() === "active";
+          const isActive =
+            Boolean(u?.isPremium) ||
+            String(u?.subscriptionStatus || "").toLowerCase() === "active";
           setPaymentConfirmed(isActive);
           setSubscriptionStatus(String(u?.subscriptionStatus || null));
         }
@@ -87,7 +92,10 @@ export const useContentAccess = (): ContentAccessInfo => {
   const isSubscriber = String(user?.role || "").toLowerCase() === "subscriber";
   const isCreator = String(user?.role || "").includes("creator");
 
-  const creatorGraceOver = isCreator && creatorGraceMonthsLeft === 0 && creatorGraceMonthsLeft !== null;
+  const creatorGraceOver =
+    isCreator &&
+    creatorGraceMonthsLeft === 0 &&
+    creatorGraceMonthsLeft !== null;
 
   const hasAccess =
     user?.role === "admin" ||

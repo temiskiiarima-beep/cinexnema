@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -71,7 +77,11 @@ export default function CreatorRegister() {
       } catch {}
 
       if (!resp.ok || !data?.success) {
-        const msg = data?.message || (resp.status === 409 ? "Email já está em uso" : `Erro (${resp.status}) no cadastro`);
+        const msg =
+          data?.message ||
+          (resp.status === 409
+            ? "Email já está em uso"
+            : `Erro (${resp.status}) no cadastro`);
         setError(msg);
         return;
       }
@@ -103,18 +113,30 @@ export default function CreatorRegister() {
         const loginResp = await fetch("/api/auth/login-creator", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: form.email.trim(), password: form.password }),
+          body: JSON.stringify({
+            email: form.email.trim(),
+            password: form.password,
+          }),
         });
         let loginData: any = {};
-        try { const t = await loginResp.clone().text(); loginData = t ? JSON.parse(t) : {}; } catch {}
-        if (loginResp.ok && loginData?.success && loginData?.token && loginData?.user) {
+        try {
+          const t = await loginResp.clone().text();
+          loginData = t ? JSON.parse(t) : {};
+        } catch {}
+        if (
+          loginResp.ok &&
+          loginData?.success &&
+          loginData?.token &&
+          loginData?.user
+        ) {
           localStorage.setItem("xnema_token", loginData.token);
           const transformedUser = {
             id: loginData.user.id,
             user_id: loginData.user.id,
             email: loginData.user.email,
             username: loginData.user.name || loginData.user.email.split("@")[0],
-            displayName: loginData.user.name || loginData.user.email.split("@")[0],
+            displayName:
+              loginData.user.name || loginData.user.email.split("@")[0],
             bio: loginData.user.creatorProfile?.bio || "",
             subscriptionStatus: "inativo",
             subscriptionStart: undefined,
@@ -161,14 +183,25 @@ export default function CreatorRegister() {
                 <Label htmlFor="name">Nome completo</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input id="name" value={form.name} onChange={(e) => onChange("name", e.target.value)} className="pl-10" />
+                  <Input
+                    id="name"
+                    value={form.name}
+                    onChange={(e) => onChange("name", e.target.value)}
+                    className="pl-10"
+                  />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input id="email" type="email" value={form.email} onChange={(e) => onChange("email", e.target.value)} className="pl-10" />
+                  <Input
+                    id="email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => onChange("email", e.target.value)}
+                    className="pl-10"
+                  />
                 </div>
               </div>
             </div>
@@ -178,34 +211,56 @@ export default function CreatorRegister() {
                 <Label htmlFor="password">Senha</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input id="password" type="password" value={form.password} onChange={(e) => onChange("password", e.target.value)} className="pl-10" />
+                  <Input
+                    id="password"
+                    type="password"
+                    value={form.password}
+                    onChange={(e) => onChange("password", e.target.value)}
+                    className="pl-10"
+                  />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="cpf">CPF (opcional)</Label>
-                <Input id="cpf" value={form.cpf} onChange={(e) => onChange("cpf", e.target.value)} />
+                <Input
+                  id="cpf"
+                  value={form.cpf}
+                  onChange={(e) => onChange("cpf", e.target.value)}
+                />
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="bio">Biografia (opcional)</Label>
-              <Input id="bio" value={form.bio} onChange={(e) => onChange("bio", e.target.value)} placeholder="Fale um pouco sobre você" />
+              <Input
+                id="bio"
+                value={form.bio}
+                onChange={(e) => onChange("bio", e.target.value)}
+                placeholder="Fale um pouco sobre você"
+              />
             </div>
-
 
             {error && (
               <Alert className="border-red-500 bg-red-50 dark:bg-red-950">
-                <AlertDescription className="text-red-700 dark:text-red-300">{error}</AlertDescription>
+                <AlertDescription className="text-red-700 dark:text-red-300">
+                  {error}
+                </AlertDescription>
               </Alert>
             )}
             {success && (
               <Alert className="border-green-500 bg-green-50 dark:bg-green-950">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-700 dark:text-green-300">{success}</AlertDescription>
+                <AlertDescription className="text-green-700 dark:text-green-300">
+                  {success}
+                </AlertDescription>
               </Alert>
             )}
 
-            <Button type="submit" className="w-full bg-gradient-to-r from-xnema-orange to-xnema-purple text-black" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="w-full bg-gradient-to-r from-xnema-orange to-xnema-purple text-black"
+              disabled={isLoading}
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Enviando...

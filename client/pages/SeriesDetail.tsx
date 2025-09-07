@@ -10,21 +10,21 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { SmartVideoPlayer } from "@/components/SmartVideoPlayer";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { 
-  Play, 
-  Star, 
-  Calendar, 
-  Clock, 
-  Eye, 
-  Heart, 
-  Share2, 
+import {
+  Play,
+  Star,
+  Calendar,
+  Clock,
+  Eye,
+  Heart,
+  Share2,
   Plus,
   Download,
   Users,
   Award,
   ArrowLeft,
   Lock,
-  Crown
+  Crown,
 } from "lucide-react";
 
 interface SeriesDetails {
@@ -96,10 +96,12 @@ export default function SeriesDetail() {
     isExclusive: false,
     isPremium: false,
     views: 0,
-    likes: 0
+    likes: 0,
   });
 
-  const [episodesBySeason, setEpisodesBySeason] = useState<Record<number, Episode[]>>({});
+  const [episodesBySeason, setEpisodesBySeason] = useState<
+    Record<number, Episode[]>
+  >({});
 
   useEffect(() => {
     const load = async () => {
@@ -120,7 +122,10 @@ export default function SeriesDetail() {
             const ep: Episode = {
               id: String(row.id),
               number: epNum,
-              title: row.titulo || row.title || (epNum ? `Episódio ${epNum}` : "Episódio"),
+              title:
+                row.titulo ||
+                row.title ||
+                (epNum ? `Episódio ${epNum}` : "Episódio"),
               description: row.descricao || row.description || "",
               duration: row.duration ? String(row.duration) : "",
               thumbnail: row.thumbnail_url || row.thumbnailUrl || "",
@@ -130,17 +135,27 @@ export default function SeriesDetail() {
             if (!grouped[seasonNum]) grouped[seasonNum] = [];
             grouped[seasonNum].push(ep);
           });
-          Object.keys(grouped).forEach((k) => grouped[Number(k)].sort((a, b) => a.number - b.number));
+          Object.keys(grouped).forEach((k) =>
+            grouped[Number(k)].sort((a, b) => a.number - b.number),
+          );
           setEpisodesBySeason(grouped);
-          const seasonList = Object.keys(grouped).map(Number).sort((a, b) => a - b);
+          const seasonList = Object.keys(grouped)
+            .map(Number)
+            .sort((a, b) => a - b);
           if (seasonList.length) setSelectedSeason(seasonList[0]);
           setSeries((prev) => ({
             ...prev,
-            title: (data[0] && (data[0].serie_title || data[0].series_title || prev.title)) || prev.title,
+            title:
+              (data[0] &&
+                (data[0].serie_title || data[0].series_title || prev.title)) ||
+              prev.title,
             trailerUrl: data[0]?.trailer_url || prev.trailerUrl,
             image: data[0]?.backdrop_url || prev.image,
             seasons: seasonList.length,
-            totalEpisodes: seasonList.reduce((sum, s) => sum + (grouped[s]?.length || 0), 0),
+            totalEpisodes: seasonList.reduce(
+              (sum, s) => sum + (grouped[s]?.length || 0),
+              0,
+            ),
             isPremium: true,
           }));
         }
@@ -203,7 +218,7 @@ export default function SeriesDetail() {
           <div
             className="h-[70vh] bg-cover bg-center relative"
             style={{
-              backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.8)), url(${series.image})`
+              backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.8)), url(${series.image})`,
             }}
           >
             {/* Back Button */}
@@ -235,8 +250,12 @@ export default function SeriesDetail() {
                 </div>
 
                 <div className="flex items-center gap-6 text-lg mb-6">
-                  {series.seasons > 0 && <span>{series.seasons} temporadas</span>}
-                  {series.totalEpisodes > 0 && <span>{series.totalEpisodes} episódios</span>}
+                  {series.seasons > 0 && (
+                    <span>{series.seasons} temporadas</span>
+                  )}
+                  {series.totalEpisodes > 0 && (
+                    <span>{series.totalEpisodes} episódios</span>
+                  )}
                 </div>
 
                 <p className="text-xl text-gray-200 mb-8 max-w-3xl leading-relaxed">
@@ -284,13 +303,20 @@ export default function SeriesDetail() {
                     size="lg"
                     variant="outline"
                     onClick={handleLike}
-                    className={`text-lg px-6 py-3 ${isLiked ? 'bg-red-500 text-white' : ''}`}
+                    className={`text-lg px-6 py-3 ${isLiked ? "bg-red-500 text-white" : ""}`}
                   >
-                    <Heart className={`w-6 h-6 mr-2 ${isLiked ? 'fill-current' : ''}`} />
+                    <Heart
+                      className={`w-6 h-6 mr-2 ${isLiked ? "fill-current" : ""}`}
+                    />
                     {formatViews(series.likes)}
                   </Button>
 
-                  <Button size="lg" variant="outline" onClick={handleShare} className="text-lg px-6 py-3">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={handleShare}
+                    className="text-lg px-6 py-3"
+                  >
                     <Share2 className="w-6 h-6" />
                   </Button>
                 </div>
@@ -324,7 +350,9 @@ export default function SeriesDetail() {
                         variant={selectedSeason === n ? "default" : "outline"}
                         size="sm"
                         onClick={() => setSelectedSeason(n)}
-                        className={selectedSeason === n ? "bg-xnema-orange" : ""}
+                        className={
+                          selectedSeason === n ? "bg-xnema-orange" : ""
+                        }
                       >
                         Temporada {n}
                       </Button>
@@ -335,14 +363,19 @@ export default function SeriesDetail() {
               {/* Episodes List */}
               <div className="grid gap-4">
                 {(episodesBySeason[selectedSeason] || []).map((episode) => (
-                  <Card key={episode.id} className="bg-xnema-surface border-gray-700">
+                  <Card
+                    key={episode.id}
+                    className="bg-xnema-surface border-gray-700"
+                  >
                     <CardContent className="p-0">
                       <div className="flex gap-4 p-4">
                         {/* Episode Thumbnail */}
                         <div className="relative w-48 h-28 flex-shrink-0">
                           <div
                             className="w-full h-full bg-cover bg-center rounded-lg"
-                            style={{ backgroundImage: `url(${episode.thumbnail})` }}
+                            style={{
+                              backgroundImage: `url(${episode.thumbnail})`,
+                            }}
                           />
                           {!episode.isAvailable && (
                             <div className="absolute inset-0 bg-black/70 rounded-lg flex items-center justify-center">
@@ -419,41 +452,41 @@ export default function SeriesDetail() {
             <TabsContent value="details" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div>
-                  <h3 className="text-xl font-semibold mb-4 text-xnema-orange">História Completa</h3>
+                  <h3 className="text-xl font-semibold mb-4 text-xnema-orange">
+                    História Completa
+                  </h3>
                   <div className="text-gray-300 leading-relaxed">
                     <p className="mb-4">
-                      <strong>Between Heaven and Hell</strong>{" "}
-                      – Em um mundo onde a linha entre o céu e o inferno é
-                      tênue, cada escolha tem consequências devastadoras.
-                      Quando forças celestiais e demoníacas entram em
-                      conflito pelo destino da humanidade, um indivíduo
-                      comum se vê arrastado para uma batalha que desafia
-                      tudo o que ele conhece sobre moralidade, fé e
-                      coragem. Entre encontros com seres sobrenaturais,
-                      traições inesperadas e decisões impossíveis, ele
-                      precisará enfrentar seus maiores medos e descobrir
-                      até onde está disposto a ir para proteger aqueles
-                      que ama.
+                      <strong>Between Heaven and Hell</strong> – Em um mundo
+                      onde a linha entre o céu e o inferno é tênue, cada escolha
+                      tem consequências devastadoras. Quando forças celestiais e
+                      demoníacas entram em conflito pelo destino da humanidade,
+                      um indivíduo comum se vê arrastado para uma batalha que
+                      desafia tudo o que ele conhece sobre moralidade, fé e
+                      coragem. Entre encontros com seres sobrenaturais, traições
+                      inesperadas e decisões impossíveis, ele precisará
+                      enfrentar seus maiores medos e descobrir até onde está
+                      disposto a ir para proteger aqueles que ama.
                     </p>
                     <p>
                       Com cenas de ação arrebatadoras, efeitos visuais
                       impressionantes e uma narrativa intensa,{" "}
-                      <strong>Between Heaven and Hell</strong>{" "}
-                      mergulha o espectador em uma aventura épica que
-                      questiona os limites entre o bem e o mal. Cada
-                      capítulo revela segredos sombrios, alianças
-                      inesperadas e dilemas morais que fazem o público
-                      refletir sobre seus próprios valores. Uma obra que
-                      combina drama, suspense e fantasia de forma única,
-                      levando a uma experiência cinematográfica
-                      inesquecível.
+                      <strong>Between Heaven and Hell</strong> mergulha o
+                      espectador em uma aventura épica que questiona os limites
+                      entre o bem e o mal. Cada capítulo revela segredos
+                      sombrios, alianças inesperadas e dilemas morais que fazem
+                      o público refletir sobre seus próprios valores. Uma obra
+                      que combina drama, suspense e fantasia de forma única,
+                      levando a uma experiência cinematográfica inesquecível.
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-6">
                   <div>
-                    <h4 className="font-semibold text-xnema-orange mb-2">Informações da Série</h4>
+                    <h4 className="font-semibold text-xnema-orange mb-2">
+                      Informações da Série
+                    </h4>
                     <div className="space-y-2 text-gray-300">
                       <div className="flex justify-between">
                         <span>Gênero:</span>
@@ -483,7 +516,9 @@ export default function SeriesDetail() {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-xnema-orange mb-2">Direção</h4>
+                    <h4 className="font-semibold text-xnema-orange mb-2">
+                      Direção
+                    </h4>
                     <p className="text-gray-300">{series.director}</p>
                   </div>
                 </div>
@@ -492,10 +527,15 @@ export default function SeriesDetail() {
 
             {/* Cast Tab */}
             <TabsContent value="cast" className="space-y-6">
-              <h3 className="text-xl font-semibold text-xnema-orange">Elenco Principal</h3>
+              <h3 className="text-xl font-semibold text-xnema-orange">
+                Elenco Principal
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {series.cast.map((actor, index) => (
-                  <Card key={index} className="bg-xnema-surface border-gray-700">
+                  <Card
+                    key={index}
+                    className="bg-xnema-surface border-gray-700"
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-gradient-to-br from-xnema-orange to-xnema-purple rounded-full flex items-center justify-center">
@@ -513,10 +553,15 @@ export default function SeriesDetail() {
 
             {/* Awards Tab */}
             <TabsContent value="awards" className="space-y-6">
-              <h3 className="text-xl font-semibold text-xnema-orange">Prêmios e Reconhecimentos</h3>
+              <h3 className="text-xl font-semibold text-xnema-orange">
+                Prêmios e Reconhecimentos
+              </h3>
               <div className="grid gap-4">
                 {series.awards.map((award, index) => (
-                  <Card key={index} className="bg-xnema-surface border-gray-700">
+                  <Card
+                    key={index}
+                    className="bg-xnema-surface border-gray-700"
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center">
@@ -540,7 +585,7 @@ export default function SeriesDetail() {
           <div className="aspect-video w-full bg-black">
             {/youtube|youtu\.be|vimeo/.test(series.trailerUrl) ? (
               <iframe
-                src={(function(){
+                src={(function () {
                   const url = series.trailerUrl;
                   try {
                     if (url.includes("youtu.be")) {
@@ -552,7 +597,8 @@ export default function SeriesDetail() {
                       const id = u.searchParams.get("v") || "";
                       return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
                     }
-                    if (url.includes("youtube.com/embed")) return `${url}?autoplay=1&rel=0`;
+                    if (url.includes("youtube.com/embed"))
+                      return `${url}?autoplay=1&rel=0`;
                     return url;
                   } catch {
                     return url;
@@ -564,7 +610,11 @@ export default function SeriesDetail() {
                 allowFullScreen
               />
             ) : (
-              <SmartVideoPlayer src={series.trailerUrl} title={`${series.title} - Trailer`} autoPlay />
+              <SmartVideoPlayer
+                src={series.trailerUrl}
+                title={`${series.title} - Trailer`}
+                autoPlay
+              />
             )}
           </div>
         </DialogContent>

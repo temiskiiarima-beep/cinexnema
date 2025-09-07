@@ -85,13 +85,20 @@ export default function SubscriberLogin() {
         }, 800);
       } else {
         // Mensagens específicas do backend
-        if (result.status === 404 && (result.message || "").toLowerCase().includes("usuario nao cadastrado")) {
+        if (
+          result.status === 404 &&
+          (result.message || "")
+            .toLowerCase()
+            .includes("usuario nao cadastrado")
+        ) {
           setError("Usuário não cadastrado, cadastre-se para acessar");
           return;
         }
         // Se falhar, verificar se é conta filho
         try {
-          const resp = await fetch(`/api/child_accounts/check?email=${encodeURIComponent(formData.email.trim())}`);
+          const resp = await fetch(
+            `/api/child_accounts/check?email=${encodeURIComponent(formData.email.trim())}`,
+          );
           const j = await resp.json();
           if (j?.is_child) {
             navigate("/child-login");

@@ -61,7 +61,11 @@ export default function PaymentOptions() {
       const resp = await fetch("/api/auth/activate-subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user?.id, plan: planType, paymentId: `${method}-${Date.now()}` }),
+        body: JSON.stringify({
+          userId: user?.id,
+          plan: planType,
+          paymentId: `${method}-${Date.now()}`,
+        }),
       });
       if (resp.ok) {
         const data = await resp.json();

@@ -76,7 +76,7 @@ export default function ResetPassword() {
     console.log("🔍 Parâmetros da URL:", {
       accessToken: !!accessToken,
       refreshToken: !!refreshToken,
-      type
+      type,
     });
 
     // Verificar se há erro na URL
@@ -86,7 +86,8 @@ export default function ResetPassword() {
     if (error) {
       console.error("❌ Erro nos parâmetros:", error, errorDescription);
       setError(
-        errorDescription || "Link de redefinição inválido ou expirado. Solicite um novo link.",
+        errorDescription ||
+          "Link de redefinição inválido ou expirado. Solicite um novo link.",
       );
       setTokenValid(false);
       return;
@@ -102,8 +103,15 @@ export default function ResetPassword() {
     }
 
     // Aceitar diferentes tipos de reset
-    if (type && !['recovery', 'magiclink', 'password_recovery'].includes(type)) {
-      console.warn("⚠️ Tipo de link não reconhecido:", type, "- mas continuando...");
+    if (
+      type &&
+      !["recovery", "magiclink", "password_recovery"].includes(type)
+    ) {
+      console.warn(
+        "⚠️ Tipo de link não reconhecido:",
+        type,
+        "- mas continuando...",
+      );
     }
 
     // Set the session with the tokens or exchange code for session
@@ -115,7 +123,8 @@ export default function ResetPassword() {
           try {
             // Troca código PKCE por sessão
             // @ts-ignore - assinatura depende da versão
-            const { data, error } = await (supabase.auth as any).exchangeCodeForSession
+            const { data, error } = (await (supabase.auth as any)
+              .exchangeCodeForSession)
               ? // supabase-js v2 API
                 (supabase.auth as any).exchangeCodeForSession(code)
               : // fallback: detectSessionInUrl já deve cuidar
@@ -135,7 +144,9 @@ export default function ResetPassword() {
             }
           } catch (codeErr) {
             console.error("❌ Falha ao trocar código por sessão:", codeErr);
-            setError("Link inválido ou expirado. Solicite um novo link de redefinição.");
+            setError(
+              "Link inválido ou expirado. Solicite um novo link de redefinição.",
+            );
             setTokenValid(false);
           }
           return;
@@ -144,7 +155,7 @@ export default function ResetPassword() {
         // Tentar com refresh_token se disponível, senão apenas access_token
         const sessionData = {
           access_token: accessToken,
-          ...(refreshToken && { refresh_token: refreshToken })
+          ...(refreshToken && { refresh_token: refreshToken }),
         } as any;
 
         const { data, error } = await supabase.auth.setSession(sessionData);
@@ -200,7 +211,9 @@ export default function ResetPassword() {
               console.log("📋 Perfil do usuário carregado:", userProfile.email);
               setUserInfo(userProfile);
             } else {
-              console.log("⚠️ Perfil não encontrado no banco, mas token é válido");
+              console.log(
+                "⚠️ Perfil não encontrado no banco, mas token é válido",
+              );
             }
           }
         }

@@ -1,21 +1,33 @@
-import React from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
-import { User, ShieldCheck, CreditCard, Database, RefreshCw } from 'lucide-react';
+import React from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useNavigate } from "react-router-dom";
+import {
+  User,
+  ShieldCheck,
+  CreditCard,
+  Database,
+  RefreshCw,
+} from "lucide-react";
 
 export default function AuthDebug() {
   const { user, isLoading, isAuthenticated, login, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleTestLogin = async () => {
-    const result = await login('cinexnema@gmail.com', 'I30C77T$Ii');
+    const result = await login("cinexnema@gmail.com", "I30C77T$Ii");
     if (result.ok) {
-      console.log('Test login successful');
+      console.log("Test login successful");
     } else {
-      console.error('Test login failed');
+      console.error("Test login failed");
     }
   };
 
@@ -23,8 +35,12 @@ export default function AuthDebug() {
     <div className="min-h-screen py-8 bg-background">
       <div className="container mx-auto px-4 max-w-4xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Authentication Debug</h1>
-          <p className="text-muted-foreground">Debug authentication state and user data</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Authentication Debug
+          </h1>
+          <p className="text-muted-foreground">
+            Debug authentication state and user data
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -43,14 +59,14 @@ export default function AuthDebug() {
                   {isLoading ? "Yes" : "No"}
                 </Badge>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <span>Is Authenticated:</span>
                 <Badge variant={isAuthenticated ? "default" : "destructive"}>
                   {isAuthenticated ? "Yes" : "No"}
                 </Badge>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <span>User Object:</span>
                 <Badge variant={user ? "default" : "destructive"}>
@@ -62,7 +78,12 @@ export default function AuthDebug() {
                 <Button onClick={handleTestLogin} className="w-full" size="sm">
                   Test Admin Login
                 </Button>
-                <Button onClick={logout} variant="outline" className="w-full" size="sm">
+                <Button
+                  onClick={logout}
+                  variant="outline"
+                  className="w-full"
+                  size="sm"
+                >
                   Logout
                 </Button>
               </div>
@@ -82,29 +103,45 @@ export default function AuthDebug() {
                 <div className="space-y-3">
                   <div>
                     <span className="text-sm font-medium">Email:</span>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {user.email}
+                    </p>
                   </div>
-                  
+
                   <div>
                     <span className="text-sm font-medium">Name:</span>
-                    <p className="text-sm text-muted-foreground">{user.name || user.displayName}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {user.name || user.displayName}
+                    </p>
                   </div>
-                  
+
                   <div>
                     <span className="text-sm font-medium">Role:</span>
                     <Badge className="ml-2">{user.role}</Badge>
                   </div>
-                  
+
                   <div>
                     <span className="text-sm font-medium">Subscriber:</span>
-                    <Badge variant={user.assinante ? "default" : "secondary"} className="ml-2">
+                    <Badge
+                      variant={user.assinante ? "default" : "secondary"}
+                      className="ml-2"
+                    >
                       {user.assinante ? "Yes" : "No"}
                     </Badge>
                   </div>
-                  
+
                   <div>
-                    <span className="text-sm font-medium">Subscription Status:</span>
-                    <Badge variant={user.subscriptionStatus === "ativo" ? "default" : "secondary"} className="ml-2">
+                    <span className="text-sm font-medium">
+                      Subscription Status:
+                    </span>
+                    <Badge
+                      variant={
+                        user.subscriptionStatus === "ativo"
+                          ? "default"
+                          : "secondary"
+                      }
+                      className="ml-2"
+                    >
                       {user.subscriptionStatus}
                     </Badge>
                   </div>
@@ -127,23 +164,43 @@ export default function AuthDebug() {
               <div className="space-y-3">
                 <div>
                   <span className="text-sm font-medium">xnema_user:</span>
-                  <Badge variant={localStorage.getItem('xnema_user') ? "default" : "secondary"} className="ml-2">
-                    {localStorage.getItem('xnema_user') ? "Present" : "Empty"}
-                  </Badge>
-                </div>
-                
-                <div>
-                  <span className="text-sm font-medium">xnema_token:</span>
-                  <Badge variant={localStorage.getItem('xnema_token') ? "default" : "secondary"} className="ml-2">
-                    {localStorage.getItem('xnema_token') ? "Present" : "Empty"}
+                  <Badge
+                    variant={
+                      localStorage.getItem("xnema_user")
+                        ? "default"
+                        : "secondary"
+                    }
+                    className="ml-2"
+                  >
+                    {localStorage.getItem("xnema_user") ? "Present" : "Empty"}
                   </Badge>
                 </div>
 
-                {localStorage.getItem('xnema_user') && (
+                <div>
+                  <span className="text-sm font-medium">xnema_token:</span>
+                  <Badge
+                    variant={
+                      localStorage.getItem("xnema_token")
+                        ? "default"
+                        : "secondary"
+                    }
+                    className="ml-2"
+                  >
+                    {localStorage.getItem("xnema_token") ? "Present" : "Empty"}
+                  </Badge>
+                </div>
+
+                {localStorage.getItem("xnema_user") && (
                   <details className="mt-4">
-                    <summary className="cursor-pointer text-sm font-medium">View User Data</summary>
+                    <summary className="cursor-pointer text-sm font-medium">
+                      View User Data
+                    </summary>
                     <pre className="text-xs bg-muted p-2 rounded mt-2 overflow-auto">
-                      {JSON.stringify(JSON.parse(localStorage.getItem('xnema_user') || '{}'), null, 2)}
+                      {JSON.stringify(
+                        JSON.parse(localStorage.getItem("xnema_user") || "{}"),
+                        null,
+                        2,
+                      )}
                     </pre>
                   </details>
                 )}
@@ -160,36 +217,36 @@ export default function AuthDebug() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <Button 
-                onClick={() => navigate('/creator-portal')} 
-                variant="outline" 
+              <Button
+                onClick={() => navigate("/creator-portal")}
+                variant="outline"
                 className="w-full"
                 size="sm"
               >
                 Test Creator Portal
               </Button>
-              
-              <Button 
-                onClick={() => navigate('/admin-dashboard')} 
-                variant="outline" 
+
+              <Button
+                onClick={() => navigate("/admin-dashboard")}
+                variant="outline"
                 className="w-full"
                 size="sm"
               >
                 Test Admin Dashboard
               </Button>
-              
-              <Button 
-                onClick={() => navigate('/subscriber-dashboard')} 
-                variant="outline" 
+
+              <Button
+                onClick={() => navigate("/subscriber-dashboard")}
+                variant="outline"
                 className="w-full"
                 size="sm"
               >
                 Test Subscriber Dashboard
               </Button>
 
-              <Button 
-                onClick={() => navigate('/between-heaven-hell')} 
-                variant="outline" 
+              <Button
+                onClick={() => navigate("/between-heaven-hell")}
+                variant="outline"
                 className="w-full"
                 size="sm"
               >
@@ -201,7 +258,7 @@ export default function AuthDebug() {
 
         {/* Actions */}
         <div className="mt-8 text-center">
-          <Button onClick={() => navigate('/')} className="mr-4">
+          <Button onClick={() => navigate("/")} className="mr-4">
             Back to Home
           </Button>
           <Button onClick={() => window.location.reload()} variant="outline">

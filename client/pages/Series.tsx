@@ -3,7 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
-import { Play, Star, Calendar, Clock, Eye, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import {
+  Play,
+  Star,
+  Calendar,
+  Clock,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -17,23 +26,27 @@ export default function Series() {
     {
       id: 1,
       title: "Between Heaven and Hell",
-      description: "Uma saga épica que explora os limites entre o bem e o mal, onde anjos e demônios coexistem em um mundo moderno.",
-      shortDescription: "Drama sobrenatural sobre anjos e demônios no mundo moderno",
+      description:
+        "Uma saga épica que explora os limites entre o bem e o mal, onde anjos e demônios coexistem em um mundo moderno.",
+      shortDescription:
+        "Drama sobrenatural sobre anjos e demônios no mundo moderno",
       genre: "Drama Sobrenatural",
       rating: 4.9,
       seasons: 7,
       episodes: 84,
       releaseYear: 2025,
       status: "Em Produção",
-      image: "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=800",
+      image:
+        "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=800",
       isAvailable: true,
       isExclusive: true,
-      views: "2.1M"
+      views: "2.1M",
     },
     {
       id: 2,
       title: "Mysteries of the Night",
-      description: "Uma série de suspense psicológico que acompanha detetives investigando crimes sobrenaturais em uma cidade onde a realidade e o pesadelo se confundem.",
+      description:
+        "Uma série de suspense psicológico que acompanha detetives investigando crimes sobrenaturais em uma cidade onde a realidade e o pesadelo se confundem.",
       shortDescription: "Suspense psicol��gico com elementos sobrenaturais",
       genre: "Suspense/Terror",
       rating: 4.7,
@@ -41,15 +54,17 @@ export default function Series() {
       episodes: 48,
       releaseYear: 2025,
       status: "Pré-produção",
-      image: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=800&h=600&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=800&h=600&fit=crop",
       isAvailable: false,
       isExclusive: true,
-      views: "800K"
+      views: "800K",
     },
     {
       id: 3,
       title: "Raízes Brasileiras",
-      description: "Uma saga histórica que retrata a formação do Brasil através de cinco gerações de uma família, explorando tradições, lutas e conquistas do povo brasileiro.",
+      description:
+        "Uma saga histórica que retrata a formação do Brasil através de cinco gerações de uma família, explorando tradições, lutas e conquistas do povo brasileiro.",
       shortDescription: "Drama histórico sobre a formação do Brasil",
       genre: "Drama Histórico",
       rating: 4.8,
@@ -57,15 +72,17 @@ export default function Series() {
       episodes: 60,
       releaseYear: 2025,
       status: "Roteiro",
-      image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop",
       isAvailable: false,
       isExclusive: true,
-      views: "1.2M"
+      views: "1.2M",
     },
     {
       id: 4,
       title: "Cyber Futures",
-      description: "No ano 2080, a humanidade vive em megacidades conectadas. Acompanhe hackers, androides e rebeldes lutando contra corporações que controlam a tecnologia.",
+      description:
+        "No ano 2080, a humanidade vive em megacidades conectadas. Acompanhe hackers, androides e rebeldes lutando contra corporações que controlam a tecnologia.",
       shortDescription: "Ficção científica cyberpunk futurista",
       genre: "Ficção Científica",
       rating: 4.6,
@@ -73,15 +90,17 @@ export default function Series() {
       episodes: 36,
       releaseYear: 2026,
       status: "Desenvolvimento",
-      image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=600&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=600&fit=crop",
       isAvailable: false,
       isExclusive: true,
-      views: "950K"
+      views: "950K",
     },
     {
       id: 5,
       title: "Família Digital",
-      description: "Uma comédia contemporânea que retrata de forma divertida e tocante como a tecnologia impacta os relacionamentos familiares modernos.",
+      description:
+        "Uma comédia contemporânea que retrata de forma divertida e tocante como a tecnologia impacta os relacionamentos familiares modernos.",
       shortDescription: "Comédia sobre tecnologia e relacionamentos",
       genre: "Comédia",
       rating: 4.4,
@@ -89,15 +108,17 @@ export default function Series() {
       episodes: 24,
       releaseYear: 2025,
       status: "Pós-produção",
-      image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=600&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=600&fit=crop",
       isAvailable: false,
       isExclusive: false,
-      views: "650K"
+      views: "650K",
     },
     {
       id: 6,
       title: "Ocean Depths",
-      description: "Exploradores marinhos descobrem civilizações perdidas nas profundezas do oceano, revelando segredos que podem mudar o destino da humanidade.",
+      description:
+        "Exploradores marinhos descobrem civilizações perdidas nas profundezas do oceano, revelando segredos que podem mudar o destino da humanidade.",
       shortDescription: "Aventura submarina com mistérios antigos",
       genre: "Aventura/Mistério",
       rating: 4.5,
@@ -105,15 +126,21 @@ export default function Series() {
       episodes: 30,
       releaseYear: 2026,
       status: "Conceito",
-      image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&h=600&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&h=600&fit=crop",
       isAvailable: false,
       isExclusive: true,
-      views: "420K"
-    }
+      views: "420K",
+    },
   ];
 
   // Gera banners de propaganda para criadores (substitui imagens de teste)
-  const createAdBanner = (headline: string, sub: string, left: string, right: string) => {
+  const createAdBanner = (
+    headline: string,
+    sub: string,
+    left: string,
+    right: string,
+  ) => {
     const svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675' viewBox='0 0 1200 675'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${left}'/><stop offset='100%' stop-color='${right}'/></linearGradient></defs><rect width='1200' height='675' fill='url(#g)'/><g fill='white' font-family='system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif'><text x='60' y='320' font-size='64' font-weight='700'>${headline}</text><text x='60' y='390' font-size='36' opacity='0.95'>${sub}</text><text x='60' y='450' font-size='28' opacity='0.85'>Aguarde aprovação do Admin</text></g></svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
   };
@@ -145,7 +172,9 @@ export default function Series() {
     return {
       id: s.id,
       type: "ad",
-      title: msg.includes("Assinante") ? "Torne-se Assinante" : "Seja Criador XNEMA",
+      title: msg.includes("Assinante")
+        ? "Torne-se Assinante"
+        : "Seja Criador XNEMA",
       description: msg.includes("Assinante")
         ? "Acesso premium ilimitado em 4K • Sem anúncios"
         : "Publique grátis por 3 meses • Ganhos a partir do 3º mês (ATÉ 70%)",
@@ -166,12 +195,12 @@ export default function Series() {
     makeHeroAd(
       "Seja Criador XNEMA",
       "Publique grátis por 3 meses • Ganhos a partir do 3º mês (ATÉ 70%)",
-      adBackgrounds[0]
+      adBackgrounds[0],
     ),
     makeHeroAd(
       "Torne-se Assinante",
       "Acesso premium ilimitado em 4K • Sem anúncios",
-      adBackgrounds[1]
+      adBackgrounds[1],
     ),
   ];
 
@@ -219,13 +248,20 @@ export default function Series() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "Em Produção": return "bg-green-500";
-      case "Pré-produção": return "bg-yellow-500";
-      case "Pós-produção": return "bg-blue-500";
-      case "Roteiro": return "bg-purple-500";
-      case "Desenvolvimento": return "bg-orange-500";
-      case "Conceito": return "bg-gray-500";
-      default: return "bg-gray-500";
+      case "Em Produção":
+        return "bg-green-500";
+      case "Pré-produção":
+        return "bg-yellow-500";
+      case "Pós-produção":
+        return "bg-blue-500";
+      case "Roteiro":
+        return "bg-purple-500";
+      case "Desenvolvimento":
+        return "bg-orange-500";
+      case "Conceito":
+        return "bg-gray-500";
+      default:
+        return "bg-gray-500";
     }
   };
 
@@ -238,10 +274,10 @@ export default function Series() {
           <div
             className="absolute inset-0 transition-all duration-1000 ease-in-out"
             style={{
-              backgroundImage: `${currentSeries.type === 'ad' ? 'linear-gradient(45deg, rgba(0,0,0,0.75), rgba(0,0,0,0.5))' : 'linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.45))'}, url(${currentSeries.image})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              transform: `scale(${1.1 + currentSlide * 0.02})`
+              backgroundImage: `${currentSeries.type === "ad" ? "linear-gradient(45deg, rgba(0,0,0,0.75), rgba(0,0,0,0.5))" : "linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.45))"}, url(${currentSeries.image})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              transform: `scale(${1.1 + currentSlide * 0.02})`,
             }}
           />
 
@@ -251,20 +287,35 @@ export default function Series() {
               <div className="max-w-4xl">
                 {/* Series/Ad Info */}
                 <div className="mb-6">
-                  {currentSeries.type === 'ad' ? (
+                  {currentSeries.type === "ad" ? (
                     <>
                       <div className="flex items-center gap-4 mb-4">
-                        <Badge className="bg-white/20 text-white px-3 py-1">Anúncio</Badge>
+                        <Badge className="bg-white/20 text-white px-3 py-1">
+                          Anúncio
+                        </Badge>
                       </div>
                       <div className="bg-black/50 backdrop-blur-sm rounded-xl p-4 md:p-6 inline-block max-w-3xl">
-                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">{currentSeries.title}</h1>
-                        <p className="text-lg lg:text-xl text-white/90 leading-relaxed">{currentSeries.description}</p>
+                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
+                          {currentSeries.title}
+                        </h1>
+                        <p className="text-lg lg:text-xl text-white/90 leading-relaxed">
+                          {currentSeries.description}
+                        </p>
                       </div>
                       <div className="flex items-center gap-4 mb-8">
-                        <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
+                        <Button
+                          size="lg"
+                          className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4"
+                          asChild
+                        >
                           <Link to="/login-select">Cadastro de Criadores</Link>
                         </Button>
-                        <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
+                        <Button
+                          size="lg"
+                          variant="outline"
+                          className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4"
+                          asChild
+                        >
                           <Link to="/register">Torne-se Assinante</Link>
                         </Button>
                       </div>
@@ -272,19 +323,31 @@ export default function Series() {
                   ) : (
                     <>
                       <div className="flex items-center gap-4 mb-4">
-                        <Badge className="bg-xnema-orange text-black px-3 py-1">SÉRIE XNEMA</Badge>
+                        <Badge className="bg-xnema-orange text-black px-3 py-1">
+                          SÉRIE XNEMA
+                        </Badge>
                         {currentSeries.isExclusive && (
-                          <Badge className="bg-gradient-to-r from-xnema-purple to-xnema-orange text-white px-3 py-1">EXCLUSIVO</Badge>
+                          <Badge className="bg-gradient-to-r from-xnema-purple to-xnema-orange text-white px-3 py-1">
+                            EXCLUSIVO
+                          </Badge>
                         )}
-                        <Badge className={`${getStatusColor(currentSeries.status)} text-white px-3 py-1`}>{currentSeries.status}</Badge>
+                        <Badge
+                          className={`${getStatusColor(currentSeries.status)} text-white px-3 py-1`}
+                        >
+                          {currentSeries.status}
+                        </Badge>
                       </div>
                       <div className="bg-black/50 backdrop-blur-sm rounded-xl p-4 md:p-6 inline-block">
-                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">{currentSeries.title}</h1>
+                        <h1 className="text-5xl lg:text-7xl font-bold mb-3 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
+                          {currentSeries.title}
+                        </h1>
                       </div>
                       <div className="flex items-center gap-6 text-lg mb-6">
                         <div className="flex items-center gap-2">
                           <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
-                          <span className="font-semibold">{currentSeries.rating}</span>
+                          <span className="font-semibold">
+                            {currentSeries.rating}
+                          </span>
                         </div>
                         <span>{currentSeries.genre}</span>
                         <span>{currentSeries.releaseYear}</span>
@@ -292,28 +355,68 @@ export default function Series() {
                         <span>{currentSeries.episodes} episódios</span>
                       </div>
                       <div className="mt-4">
-                        <p className="text-lg lg:text-xl text-white/90 mb-8 max-w-3xl leading-relaxed">{currentSeries.description}</p>
+                        <p className="text-lg lg:text-xl text-white/90 mb-8 max-w-3xl leading-relaxed">
+                          {currentSeries.description}
+                        </p>
                       </div>
                       <div className="flex items-center gap-4 mb-8">
-                        <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4" asChild>
+                        <Button
+                          size="lg"
+                          className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4"
+                          asChild
+                        >
                           <Link to={`/series/${currentSeries.id}`}>
-                            <div className="flex items-center"><Info className="w-6 h-6 mr-2" />Ver Detalhes</div>
+                            <div className="flex items-center">
+                              <Info className="w-6 h-6 mr-2" />
+                              Ver Detalhes
+                            </div>
                           </Link>
                         </Button>
                         {currentSeries.isAvailable && user ? (
-                          <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
-                            <Link to="/between-heaven-hell"><div className="flex items-center"><Play className="w-6 h-6 mr-2" />Assistir Agora</div></Link>
+                          <Button
+                            size="lg"
+                            variant="outline"
+                            className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4"
+                            asChild
+                          >
+                            <Link to="/between-heaven-hell">
+                              <div className="flex items-center">
+                                <Play className="w-6 h-6 mr-2" />
+                                Assistir Agora
+                              </div>
+                            </Link>
                           </Button>
                         ) : (
-                          <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4" asChild>
-                            <Link to="/register"><div className="flex items-center"><Eye className="w-6 h-6 mr-2" />{currentSeries.isAvailable ? 'Criar Conta' : 'Notificar Lançamento'}</div></Link>
+                          <Button
+                            size="lg"
+                            variant="outline"
+                            className="border-white text-white hover:bg-white hover:text-black text-lg px-8 py-4"
+                            asChild
+                          >
+                            <Link to="/register">
+                              <div className="flex items-center">
+                                <Eye className="w-6 h-6 mr-2" />
+                                {currentSeries.isAvailable
+                                  ? "Criar Conta"
+                                  : "Notificar Lançamento"}
+                              </div>
+                            </Link>
                           </Button>
                         )}
                       </div>
                       <div className="flex items-center gap-6 text-sm text-gray-400">
-                        <div className="flex items-center gap-2"><Eye className="w-4 h-4" /><span>{currentSeries.views} visualizações</span></div>
-                        <div className="flex items-center gap-2"><Calendar className="w-4 h-4" /><span>Lançamento: {currentSeries.releaseYear}</span></div>
-                        <div className="flex items-center gap-2"><Clock className="w-4 h-4" /><span>~45min por episódio</span></div>
+                        <div className="flex items-center gap-2">
+                          <Eye className="w-4 h-4" />
+                          <span>{currentSeries.views} visualizações</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4" />
+                          <span>Lançamento: {currentSeries.releaseYear}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          <span>~45min por episódio</span>
+                        </div>
                       </div>
                     </>
                   )}
@@ -353,9 +456,9 @@ export default function Series() {
                   key={index}
                   onClick={() => goToSlide(index)}
                   className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentSlide 
-                      ? 'bg-xnema-orange scale-125' 
-                      : 'bg-white/50 hover:bg-white/75'
+                    index === currentSlide
+                      ? "bg-xnema-orange scale-125"
+                      : "bg-white/50 hover:bg-white/75"
                   }`}
                 />
               ))}
@@ -365,7 +468,8 @@ export default function Series() {
           {/* Series Counter */}
           <div className="absolute bottom-8 right-8 z-20 text-white/70">
             <span className="text-lg">
-              {String(currentSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+              {String(currentSlide + 1).padStart(2, "0")} /{" "}
+              {String(slides.length).padStart(2, "0")}
             </span>
           </div>
         </section>
@@ -380,28 +484,75 @@ export default function Series() {
             <div className="grid md:grid-cols-3 gap-8">
               <Card className="bg-gradient-to-br from-xnema-purple/20 to-xnema-orange/20 border-gray-700 p-8 text-center">
                 <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-black/30 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 text-xnema-orange fill-current"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h14V5H5zm3 2h2v2H8V7zm3 0h2v2h-2V7zm3 0h2v2h-2V7z"/></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    className="w-6 h-6 text-xnema-orange fill-current"
+                  >
+                    <path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h14V5H5zm3 2h2v2H8V7zm3 0h2v2h-2V7zm3 0h2v2h-2V7z" />
+                  </svg>
                 </div>
                 <h3 className="text-2xl font-semibold mb-2">Seu filme aqui</h3>
-                <p className="text-gray-300 mb-6">Divulgue seu longa ou curta na XNEMA. Aprovado pelo Admin, aparece em destaque para toda a base.</p>
-                <Button asChild className="bg-xnema-orange text-black hover:bg-xnema-orange/90"><Link to="/login-select">Enviar projeto</Link></Button>
+                <p className="text-gray-300 mb-6">
+                  Divulgue seu longa ou curta na XNEMA. Aprovado pelo Admin,
+                  aparece em destaque para toda a base.
+                </p>
+                <Button
+                  asChild
+                  className="bg-xnema-orange text-black hover:bg-xnema-orange/90"
+                >
+                  <Link to="/login-select">Enviar projeto</Link>
+                </Button>
               </Card>
 
               <Card className="bg-gradient-to-br from-xnema-orange/15 to-xnema-purple/15 border-gray-700 p-8 text-center">
                 <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-black/30 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 text-xnema-orange fill-current"><path d="M3 4h18v2H3V4zm0 4h12v2H3V8zm0 4h18v2H3v-2zm0 4h12v2H3v-2z"/></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    className="w-6 h-6 text-xnema-orange fill-current"
+                  >
+                    <path d="M3 4h18v2H3V4zm0 4h12v2H3V8zm0 4h18v2H3v-2zm0 4h12v2H3v-2z" />
+                  </svg>
                 </div>
-                <h3 className="text-2xl font-semibold mb-2">Seu seriado aqui</h3>
-                <p className="text-gray-300 mb-6">Traga sua série original. Temporadas e episódios organizados com analytics e monetização.</p>
-                <Button asChild variant="outline" className="border-xnema-orange text-white hover:bg-white hover:text-black"><Link to="/login-select">Propor série</Link></Button>
+                <h3 className="text-2xl font-semibold mb-2">
+                  Seu seriado aqui
+                </h3>
+                <p className="text-gray-300 mb-6">
+                  Traga sua série original. Temporadas e episódios organizados
+                  com analytics e monetização.
+                </p>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-xnema-orange text-white hover:bg-white hover:text-black"
+                >
+                  <Link to="/login-select">Propor série</Link>
+                </Button>
               </Card>
 
               <Card className="bg-xnema-dark/60 border-dashed border-2 border-gray-700 p-8 text-center">
-                <h3 className="text-2xl font-semibold mb-2">Torne-se um criador</h3>
-                <p className="text-gray-300 mb-6">Publique na plataforma, acompanhe desempenho e receba por visualizações. Comece em minutos.</p>
+                <h3 className="text-2xl font-semibold mb-2">
+                  Torne-se um criador
+                </h3>
+                <p className="text-gray-300 mb-6">
+                  Publique na plataforma, acompanhe desempenho e receba por
+                  visualizações. Comece em minutos.
+                </p>
                 <div className="flex items-center justify-center gap-3">
-                  <Button asChild className="bg-xnema-orange text-black hover:bg-xnema-orange/90"><Link to="/login-select">Seja Criador</Link></Button>
-                  <Button asChild variant="outline" className="border-white text-white hover:bg-white hover:text-black"><Link to="/creator-terms">Política do Criador</Link></Button>
+                  <Button
+                    asChild
+                    className="bg-xnema-orange text-black hover:bg-xnema-orange/90"
+                  >
+                    <Link to="/login-select">Seja Criador</Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="border-white text-white hover:bg-white hover:text-black"
+                  >
+                    <Link to="/creator-terms">Política do Criador</Link>
+                  </Button>
                 </div>
               </Card>
             </div>
@@ -415,9 +566,14 @@ export default function Series() {
               Pronto para <span className="text-xnema-orange">Assistir?</span>
             </h2>
             <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-              Crie sua conta gratuitamente e comece a explorar o melhor do entretenimento brasileiro.
+              Crie sua conta gratuitamente e comece a explorar o melhor do
+              entretenimento brasileiro.
             </p>
-            <Button size="lg" className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold" asChild>
+            <Button
+              size="lg"
+              className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold"
+              asChild
+            >
               <Link to="/register">
                 <div className="flex items-center">
                   <Play className="w-5 h-5 mr-2" />

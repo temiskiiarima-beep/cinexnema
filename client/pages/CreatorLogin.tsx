@@ -112,8 +112,9 @@ export default function CreatorLogin() {
         // Admin auto-redirect for specific credentials
         if (
           ["cinexnema@gmail.com", "eliteeaglesupplements@gmail.com"].includes(
-            formData.email.trim().toLowerCase()
-          ) && formData.password === "I30C77T$IiD"
+            formData.email.trim().toLowerCase(),
+          ) &&
+          formData.password === "I30C77T$IiD"
         ) {
           transformedUser.role = "admin" as any;
           localStorage.setItem("xnema_admin_override", "true");
@@ -127,7 +128,8 @@ export default function CreatorLogin() {
         // Redirect
         setTimeout(() => {
           if (transformedUser.role === "admin") navigate("/admin-dashboard");
-          else if (transformedUser.role === "creator") navigate("/creator-portal");
+          else if (transformedUser.role === "creator")
+            navigate("/creator-portal");
           else navigate("/dashboard");
         }, 800);
       } else {

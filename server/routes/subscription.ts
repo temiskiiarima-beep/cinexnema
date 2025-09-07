@@ -172,7 +172,9 @@ export const getSubscriptionStatus = async (
       const sb = getSupabaseAdmin();
       const { data: userRow } = await sb
         .from("users")
-        .select("id, email, is_premium, subscription_status, subscription_end, subscription_plan")
+        .select(
+          "id, email, is_premium, subscription_status, subscription_end, subscription_plan",
+        )
         .eq("id", userId)
         .maybeSingle();
 
@@ -185,9 +187,14 @@ export const getSubscriptionStatus = async (
         .limit(1)
         .maybeSingle();
 
-      const end = userRow?.subscription_end ? new Date(userRow.subscription_end) : (subRow?.ends_at ? new Date(subRow.ends_at) : null);
+      const end = userRow?.subscription_end
+        ? new Date(userRow.subscription_end)
+        : subRow?.ends_at
+          ? new Date(subRow.ends_at)
+          : null;
       const notExpired = !end || end.getTime() > Date.now();
-      const activeFlag = String(userRow?.subscription_status || "").toLowerCase() === "active";
+      const activeFlag =
+        String(userRow?.subscription_status || "").toLowerCase() === "active";
       const isActive = Boolean(userRow?.is_premium) && activeFlag && notExpired;
 
       return res.json({

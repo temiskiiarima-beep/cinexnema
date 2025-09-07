@@ -148,25 +148,75 @@ export const processTransparentCheckout = async (
         try {
           await sb
             .from("CineXnema")
-            .update({ subscriptionStatus: "ativo", subscriptionStart: nowIso, subscriptionEnd: endDate.toISOString() })
+            .update({
+              subscriptionStatus: "ativo",
+              subscriptionStart: nowIso,
+              subscriptionEnd: endDate.toISOString(),
+            })
             .eq("user_id", userId);
         } catch {}
         // Upsert dados_assinantes
         try {
-          const { data: urow } = await sb.from("users").select("email").eq("id", userId).maybeSingle();
+          const { data: urow } = await sb
+            .from("users")
+            .select("email")
+            .eq("id", userId)
+            .maybeSingle();
           const email = urow?.email;
-          const payload: any = { user_id: userId, email, status: "active", plano: planId, inicio: startDate.toISOString(), termino: endDate.toISOString(), atualizado_em: nowIso };
-          if (email) await sb.from("dados_assinantes").upsert(payload, { onConflict: "email" }); else await sb.from("dados_assinantes").upsert(payload, { onConflict: "user_id" });
+          const payload: any = {
+            user_id: userId,
+            email,
+            status: "active",
+            plano: planId,
+            inicio: startDate.toISOString(),
+            termino: endDate.toISOString(),
+            atualizado_em: nowIso,
+          };
+          if (email)
+            await sb
+              .from("dados_assinantes")
+              .upsert(payload, { onConflict: "email" });
+          else
+            await sb
+              .from("dados_assinantes")
+              .upsert(payload, { onConflict: "user_id" });
         } catch {}
         // Insert subscriptions/assinaturas rows
         try {
-          await sb.from("subscriptions").insert([{ user_id: userId, status: "active", plan: planId, started_at: startDate.toISOString(), ends_at: endDate.toISOString(), created_at: nowIso, updated_at: nowIso }]);
+          await sb
+            .from("subscriptions")
+            .insert([
+              {
+                user_id: userId,
+                status: "active",
+                plan: planId,
+                started_at: startDate.toISOString(),
+                ends_at: endDate.toISOString(),
+                created_at: nowIso,
+                updated_at: nowIso,
+              },
+            ]);
         } catch {}
         try {
-          await sb.from("assinaturas").insert([{ user_id: userId, status: "active", plano: planId, inicio: startDate.toISOString(), termino: endDate.toISOString(), criado_em: nowIso, atualizado_em: nowIso }]);
+          await sb
+            .from("assinaturas")
+            .insert([
+              {
+                user_id: userId,
+                status: "active",
+                plano: planId,
+                inicio: startDate.toISOString(),
+                termino: endDate.toISOString(),
+                criado_em: nowIso,
+                atualizado_em: nowIso,
+              },
+            ]);
         } catch {}
       } catch (e) {
-        console.warn("Supabase mirror (transparent checkout free) skipped:", (e as any)?.message || e);
+        console.warn(
+          "Supabase mirror (transparent checkout free) skipped:",
+          (e as any)?.message || e,
+        );
       }
 
       return res.json({
@@ -269,31 +319,92 @@ export const processTransparentCheckout = async (
           try {
             await sb
               .from("CineXnema")
-              .update({ subscriptionStatus: "ativo", subscriptionStart: nowIso, subscriptionEnd: endDate.toISOString() })
+              .update({
+                subscriptionStatus: "ativo",
+                subscriptionStart: nowIso,
+                subscriptionEnd: endDate.toISOString(),
+              })
               .eq("user_id", userId);
           } catch {}
           // Upsert dados_assinantes
           try {
-            const { data: urow } = await sb.from("users").select("email").eq("id", userId).maybeSingle();
+            const { data: urow } = await sb
+              .from("users")
+              .select("email")
+              .eq("id", userId)
+              .maybeSingle();
             const email = urow?.email;
-            const payload: any = { user_id: userId, email, status: "active", plano: planId, inicio: startDate.toISOString(), termino: endDate.toISOString(), atualizado_em: nowIso };
-            if (email) await sb.from("dados_assinantes").upsert(payload, { onConflict: "email" }); else await sb.from("dados_assinantes").upsert(payload, { onConflict: "user_id" });
+            const payload: any = {
+              user_id: userId,
+              email,
+              status: "active",
+              plano: planId,
+              inicio: startDate.toISOString(),
+              termino: endDate.toISOString(),
+              atualizado_em: nowIso,
+            };
+            if (email)
+              await sb
+                .from("dados_assinantes")
+                .upsert(payload, { onConflict: "email" });
+            else
+              await sb
+                .from("dados_assinantes")
+                .upsert(payload, { onConflict: "user_id" });
           } catch {}
           // Record subscription
           try {
-            await sb.from("subscriptions").insert([{ user_id: userId, status: "active", plan: planId, started_at: startDate.toISOString(), ends_at: endDate.toISOString(), created_at: nowIso, updated_at: nowIso }]);
+            await sb
+              .from("subscriptions")
+              .insert([
+                {
+                  user_id: userId,
+                  status: "active",
+                  plan: planId,
+                  started_at: startDate.toISOString(),
+                  ends_at: endDate.toISOString(),
+                  created_at: nowIso,
+                  updated_at: nowIso,
+                },
+              ]);
           } catch {}
           try {
-            await sb.from("assinaturas").insert([{ user_id: userId, status: "active", plano: planId, inicio: startDate.toISOString(), termino: endDate.toISOString(), criado_em: nowIso, atualizado_em: nowIso }]);
+            await sb
+              .from("assinaturas")
+              .insert([
+                {
+                  user_id: userId,
+                  status: "active",
+                  plano: planId,
+                  inicio: startDate.toISOString(),
+                  termino: endDate.toISOString(),
+                  criado_em: nowIso,
+                  atualizado_em: nowIso,
+                },
+              ]);
           } catch {}
           // Record payment
           try {
-            await sb.from("payments").insert([
-              { user_id: userId, amount: brlAmount, currency: "BRL", plan: planId, status: "completed", payment_method: "credit_card", transaction_id: mercadoPagoPayment.id, created_at: nowIso },
-            ]);
+            await sb
+              .from("payments")
+              .insert([
+                {
+                  user_id: userId,
+                  amount: brlAmount,
+                  currency: "BRL",
+                  plan: planId,
+                  status: "completed",
+                  payment_method: "credit_card",
+                  transaction_id: mercadoPagoPayment.id,
+                  created_at: nowIso,
+                },
+              ]);
           } catch {}
         } catch (e) {
-          console.warn("Supabase mirror (transparent checkout paid) skipped:", (e as any)?.message || e);
+          console.warn(
+            "Supabase mirror (transparent checkout paid) skipped:",
+            (e as any)?.message || e,
+          );
         }
 
         res.json({

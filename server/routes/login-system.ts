@@ -255,7 +255,12 @@ export const creatorLogin = async (req: Request, res: Response) => {
       timestamp: new Date().toISOString(),
     });
 
-    const { error, value } = Joi.object({ email: Joi.string().email().required(), password: Joi.string().min(6).required() }).unknown(true).validate(req.body);
+    const { error, value } = Joi.object({
+      email: Joi.string().email().required(),
+      password: Joi.string().min(6).required(),
+    })
+      .unknown(true)
+      .validate(req.body);
     if (error) {
       return res.status(400).json({
         success: false,
@@ -271,12 +276,25 @@ export const creatorLogin = async (req: Request, res: Response) => {
       const sb = getSupabaseAdmin();
       const emailNorm = email.toLowerCase().trim();
       const [{ data: sbUser }, { data: sbCreator }] = await Promise.all([
-        sb.from("users").select("id, role, email").ilike("email", emailNorm).maybeSingle(),
-        sb.from("creators").select("id, email, status").ilike("email", emailNorm).maybeSingle(),
+        sb
+          .from("users")
+          .select("id, role, email")
+          .ilike("email", emailNorm)
+          .maybeSingle(),
+        sb
+          .from("creators")
+          .select("id, email, status")
+          .ilike("email", emailNorm)
+          .maybeSingle(),
       ]);
-      const hasCreatorRole = sbUser && typeof sbUser.role === "string" && sbUser.role.toLowerCase().includes("creator");
+      const hasCreatorRole =
+        sbUser &&
+        typeof sbUser.role === "string" &&
+        sbUser.role.toLowerCase().includes("creator");
       if (!sbUser && !sbCreator && !hasCreatorRole) {
-        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+        return res
+          .status(404)
+          .json({ success: false, message: "usuario nao cadastrado" });
       }
     } catch (_) {
       // Se Supabase indisponível, não bloqueia aqui; validação continuará abaixo
@@ -295,18 +313,30 @@ export const creatorLogin = async (req: Request, res: Response) => {
         const emailNorm = email.toLowerCase().trim();
 
         const [{ data: sbUser }, { data: sbCreator }] = await Promise.all([
-          sb.from("users").select("id,email,role,password_hash").ilike("email", emailNorm).maybeSingle(),
-          sb.from("creators").select("id,email,status,created_at").ilike("email", emailNorm).maybeSingle(),
+          sb
+            .from("users")
+            .select("id,email,role,password_hash")
+            .ilike("email", emailNorm)
+            .maybeSingle(),
+          sb
+            .from("creators")
+            .select("id,email,status,created_at")
+            .ilike("email", emailNorm)
+            .maybeSingle(),
         ]);
 
         if (!sbUser && !sbCreator) {
-          return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+          return res
+            .status(404)
+            .json({ success: false, message: "usuario nao cadastrado" });
         }
 
         // Determinar role esperada
         const userRoleStr = String(sbUser?.role || "").toLowerCase();
         const isCreator = !!sbCreator || userRoleStr.includes("creator");
-        const roleForToken = isCreator ? "creator" : (userRoleStr || "subscriber");
+        const roleForToken = isCreator
+          ? "creator"
+          : userRoleStr || "subscriber";
 
         // Validar credenciais
         let credentialsOk = false;
@@ -319,7 +349,10 @@ export const creatorLogin = async (req: Request, res: Response) => {
           const anonKey = process.env.SUPABASE_ANON_KEY;
           if (supabaseUrl && anonKey) {
             const sbAnon = createClient(supabaseUrl, anonKey);
-            const result = await sbAnon.auth.signInWithPassword({ email: emailNorm, password });
+            const result = await sbAnon.auth.signInWithPassword({
+              email: emailNorm,
+              password,
+            });
             credentialsOk = !!result.data?.user;
           }
         }
@@ -328,18 +361,23 @@ export const creatorLogin = async (req: Request, res: Response) => {
           try {
             const Local = require("../models/User").default;
             const localUser = await Local.findOne({ email: emailNorm });
-            if (localUser && (localUser.role === "creator" || localUser.creatorProfile)) {
+            if (
+              localUser &&
+              (localUser.role === "creator" || localUser.creatorProfile)
+            ) {
               const ok = await localUser.comparePassword(password);
               credentialsOk = !!ok;
             }
           } catch {}
         }
         if (!credentialsOk) {
-          return res.status(401).json({ success: false, message: "Senha incorreta" });
+          return res
+            .status(401)
+            .json({ success: false, message: "Senha incorreta" });
         }
 
         // Emitir token com a role correta e sem auto-criação local
-        const idClaim = (sbUser?.id || sbCreator?.id || emailNorm);
+        const idClaim = sbUser?.id || sbCreator?.id || emailNorm;
         const token = generateToken(idClaim, emailNorm, roleForToken);
         const userResponse: any = {
           id: idClaim,
@@ -348,25 +386,38 @@ export const creatorLogin = async (req: Request, res: Response) => {
           role: roleForToken,
         };
         if (roleForToken === "creator") {
-          userResponse.creatorProfile = { status: sbCreator?.status || "pending", bio: "", portfolio: "" };
+          userResponse.creatorProfile = {
+            status: sbCreator?.status || "pending",
+            bio: "",
+            portfolio: "",
+          };
         }
         return res.json({ success: true, token, user: userResponse });
       } catch (e) {
-        console.warn("⚠️ Supabase indisponível para login:", (e as any)?.message);
-        return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+        console.warn(
+          "⚠️ Supabase indisponível para login:",
+          (e as any)?.message,
+        );
+        return res
+          .status(404)
+          .json({ success: false, message: "usuario nao cadastrado" });
       }
     }
 
     if (!user || (!user.creatorProfile && user.role !== "creator")) {
       // Se ainda não for criador local aqui, já retornou acima
-      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+      return res
+        .status(404)
+        .json({ success: false, message: "usuario nao cadastrado" });
     }
 
     // Check password
     const validPassword = await user.comparePassword(password);
     if (!validPassword) {
       console.log("❌ Senha incorreta para criador:", email);
-      return res.status(401).json({ success: false, message: "Senha incorreta" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Senha incorreta" });
     }
 
     // Ensure profile object for response
@@ -384,12 +435,17 @@ export const creatorLogin = async (req: Request, res: Response) => {
     };
 
     // Special admin credentials override
-    const isSpecialAdmin = email.toLowerCase().trim() === "cinexnema@gmail.com" && password === "I30C77T$IiD";
+    const isSpecialAdmin =
+      email.toLowerCase().trim() === "cinexnema@gmail.com" &&
+      password === "I30C77T$IiD";
     const roleForToken = isSpecialAdmin ? "admin" : "creator";
 
     // Persist role change locally to avoid subscriber fallback
     if (!isSpecialAdmin && user.role !== "creator") {
-      try { user.role = "creator"; await user.save(); } catch {}
+      try {
+        user.role = "creator";
+        await user.save();
+      } catch {}
     }
 
     // Generate token
@@ -409,7 +465,15 @@ export const creatorLogin = async (req: Request, res: Response) => {
       const emailNorm = user.email.toLowerCase().trim();
       await sb
         .from("users")
-        .upsert({ email: emailNorm, name: user.nome || emailNorm.split("@")[0], role: roleForToken, updated_at: new Date().toISOString() }, { onConflict: "email" });
+        .upsert(
+          {
+            email: emailNorm,
+            name: user.nome || emailNorm.split("@")[0],
+            role: roleForToken,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        );
     } catch {}
 
     res.json({

@@ -92,8 +92,16 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
     status: "idle",
     message: "",
   });
-  const [progressStats, setProgressStats] = useState<{ loaded: number; total: number; speedBps: number; etaSec: number } | null>(null);
-  const progressStartRef = useRef<{ t: number; loaded: number }>({ t: 0, loaded: 0 });
+  const [progressStats, setProgressStats] = useState<{
+    loaded: number;
+    total: number;
+    speedBps: number;
+    etaSec: number;
+  } | null>(null);
+  const progressStartRef = useRef<{ t: number; loaded: number }>({
+    t: 0,
+    loaded: 0,
+  });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dragActive, setDragActive] = useState(false);
@@ -114,7 +122,6 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
     if (!ALLOWED_TYPES.includes(file.type)) {
       return "Tipo de arquivo não suportado. Use MP4, MOV, AVI ou WebM.";
     }
-
 
     return null;
   };
@@ -222,25 +229,47 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
             },
             body: JSON.stringify({ ttl: 3600 }),
           });
-          let j: any = {}; try { j = await r.json(); } catch { j = {}; }
+          let j: any = {};
+          try {
+            j = await r.json();
+          } catch {
+            j = {};
+          }
           return { r, j } as const;
         };
         let { r, j } = await req();
-        if (!r.ok && typeof j?.message === "string" && j.message.includes("CONFIG_MISSING")) {
-          const token = window.prompt("Cole sua chave API do api.video (começa com 'api_' ou 'sandbox_'):")?.trim();
+        if (
+          !r.ok &&
+          typeof j?.message === "string" &&
+          j.message.includes("CONFIG_MISSING")
+        ) {
+          const token = window
+            .prompt(
+              "Cole sua chave API do api.video (começa com 'api_' ou 'sandbox_'):",
+            )
+            ?.trim();
           if (token) {
             const save = await fetch("/api/apivideo/token", {
               method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("xnema_token")}` },
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
+              },
               body: JSON.stringify({ token }),
             });
-            try { await save.json(); } catch {}
+            try {
+              await save.json();
+            } catch {}
             ({ r, j } = await req());
           }
         }
-        if (!r.ok) throw new Error(j?.message || `Falha ao obter uploadUrl (status ${r.status})`);
+        if (!r.ok)
+          throw new Error(
+            j?.message || `Falha ao obter uploadUrl (status ${r.status})`,
+          );
         const url = j?.uploadUrl as string;
-        if (!url) throw new Error("Não foi possível obter o uploadUrl do api.video");
+        if (!url)
+          throw new Error("Não foi possível obter o uploadUrl do api.video");
         return url;
       };
 
@@ -252,60 +281,113 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
       xhr.upload.onprogress = (evt) => {
         if (!evt.lengthComputable) return;
         const total = Math.max(1, evt.total);
-        const pct = Math.max(0, Math.min(99, Math.round((evt.loaded / total) * 100)));
+        const pct = Math.max(
+          0,
+          Math.min(99, Math.round((evt.loaded / total) * 100)),
+        );
         const now = Date.now();
         const dt = Math.max(1, now - progressStartRef.current.t);
-        const dBytes = Math.max(0, evt.loaded - progressStartRef.current.loaded);
+        const dBytes = Math.max(
+          0,
+          evt.loaded - progressStartRef.current.loaded,
+        );
         const speedBps = (dBytes * 1000) / dt;
-        const etaSec = speedBps > 0 ? Math.max(0, Math.round((total - evt.loaded) / speedBps)) : 0;
+        const etaSec =
+          speedBps > 0
+            ? Math.max(0, Math.round((total - evt.loaded) / speedBps))
+            : 0;
         progressStartRef.current = { t: now, loaded: evt.loaded };
         setProgressStats({ loaded: evt.loaded, total, speedBps, etaSec });
-        setUploadProgress({ percentage: pct, status: "uploading", message: `Enviando... ${pct}%` });
+        setUploadProgress({
+          percentage: pct,
+          status: "uploading",
+          message: `Enviando... ${pct}%`,
+        });
         const v = previewVideoRef.current;
         if (v && previewDuration > 0) {
-          try { v.currentTime = Math.min(previewDuration * (pct / 100), Math.max(0.1, previewDuration - 0.1)); } catch {}
+          try {
+            v.currentTime = Math.min(
+              previewDuration * (pct / 100),
+              Math.max(0.1, previewDuration - 0.1),
+            );
+          } catch {}
         }
       };
       xhr.onerror = () => {
-        setUploadProgress({ percentage: 0, status: "error", message: "Erro de rede no upload" });
+        setUploadProgress({
+          percentage: 0,
+          status: "error",
+          message: "Erro de rede no upload",
+        });
         onUploadError?.("Erro de rede no upload");
       };
       xhr.onload = async () => {
         try {
           const raw = xhr.responseText || "";
-          let data: any = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
+          let data: any = {};
+          try {
+            data = raw ? JSON.parse(raw) : {};
+          } catch {
+            data = {};
+          }
           if (xhr.status < 200 || xhr.status >= 300) {
             const status = xhr.status;
             let msg = data?.message || data?.error || xhr.statusText || "";
-            if (!msg && raw && /^\s*<!doctype/i.test(raw)) msg = "Resposta inválida do servidor durante o upload";
+            if (!msg && raw && /^\s*<!doctype/i.test(raw))
+              msg = "Resposta inválida do servidor durante o upload";
             if (!msg && raw) msg = raw.slice(0, 200);
             if (!msg) msg = "Falha no upload do vídeo";
             if (status === 401) msg = "Não autorizado. Faça login novamente.";
-            if (status === 413) msg = "Arquivo muito grande para upload via servidor. Tente um arquivo menor.";
+            if (status === 413)
+              msg =
+                "Arquivo muito grande para upload via servidor. Tente um arquivo menor.";
             throw new Error(msg);
           }
 
-          const videoId = data?.videoId || data?.video?.videoId || data?.video?.video_id || data?.data?.videoId;
-          if (!videoId) throw new Error("Não foi possível identificar o videoId retornado pelo api.video");
+          const videoId =
+            data?.videoId ||
+            data?.video?.videoId ||
+            data?.video?.video_id ||
+            data?.data?.videoId;
+          if (!videoId)
+            throw new Error(
+              "Não foi possível identificar o videoId retornado pelo api.video",
+            );
 
           const finalize = await fetch("/api/apivideo/finalize", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("xnema_token")}` },
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("xnema_token")}`,
+            },
             body: JSON.stringify({
               videoId,
               title: formData.title.trim(),
               description: formData.description.trim(),
               category: formData.category,
-              tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+              tags: formData.tags
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean),
             }),
           });
-          const fjson = await finalize.json().catch(() => ({} as any));
-          if (!finalize.ok) throw new Error(fjson?.message || "Falha ao finalizar upload");
+          const fjson = await finalize.json().catch(() => ({}) as any);
+          if (!finalize.ok)
+            throw new Error(fjson?.message || "Falha ao finalizar upload");
           const newContentId = fjson?.contentId as string;
 
-          setUploadProgress({ percentage: 100, status: "completed", message: "Upload concluído! Vídeo aguardando aprovação." });
+          setUploadProgress({
+            percentage: 100,
+            status: "completed",
+            message: "Upload concluído! Vídeo aguardando aprovação.",
+          });
 
-          setFormData({ title: "", description: "", category: "geral", tags: "" });
+          setFormData({
+            title: "",
+            description: "",
+            category: "geral",
+            tags: "",
+          });
           setSelectedFile(null);
           setPreview(null);
           if (fileInputRef.current) fileInputRef.current.value = "";
@@ -339,8 +421,13 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
       xhr.send(fd as any);
     } catch (error) {
       console.error("Upload error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Erro no upload";
-      setUploadProgress({ percentage: 0, status: "error", message: errorMessage });
+      const errorMessage =
+        error instanceof Error ? error.message : "Erro no upload";
+      setUploadProgress({
+        percentage: 0,
+        status: "error",
+        message: errorMessage,
+      });
       if (onUploadError) onUploadError(errorMessage);
     }
   };
@@ -369,12 +456,17 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
   const formatBytes = (bytes: number) => {
     if (!isFinite(bytes)) return "0 B";
-    const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
-    while (bytes >= 1024 && i < u.length - 1) { bytes /= 1024; i++; }
+    const u = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    while (bytes >= 1024 && i < u.length - 1) {
+      bytes /= 1024;
+      i++;
+    }
     return `${bytes.toFixed(1)} ${u[i]}`;
   };
   const formatEta = (sec: number) => {
-    const m = Math.floor(sec / 60); const s = sec % 60;
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   };
 
@@ -467,7 +559,8 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
                       autoPlay
                       onLoadedMetadata={() => {
                         const v = previewVideoRef.current;
-                        if (v && !isNaN(v.duration)) setPreviewDuration(v.duration);
+                        if (v && !isNaN(v.duration))
+                          setPreviewDuration(v.duration);
                       }}
                       controls
                     />
@@ -588,10 +681,15 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
                 <AlertDescription className="flex-1">
                   <div className="space-y-2">
-                    <p className="font-semibold text-green-700 dark:text-green-300">{uploadProgress.message}</p>
+                    <p className="font-semibold text-green-700 dark:text-green-300">
+                      {uploadProgress.message}
+                    </p>
                     {progressStats && (
                       <p className="text-sm font-semibold text-green-800 dark:text-green-200">
-                        {formatBytes(progressStats.loaded)} de {formatBytes(progressStats.total)} • {formatBytes(progressStats.speedBps)}/s • ETA {formatEta(progressStats.etaSec)}
+                        {formatBytes(progressStats.loaded)} de{" "}
+                        {formatBytes(progressStats.total)} •{" "}
+                        {formatBytes(progressStats.speedBps)}/s • ETA{" "}
+                        {formatEta(progressStats.etaSec)}
                       </p>
                     )}
                     {uploadProgress.percentage > 0 &&
@@ -610,7 +708,11 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
 
           {/* Real-time Block Cost Estimator (automatic) */}
           {selectedFile && (
-            <RealTimeBlockEstimator file={selectedFile} progress={progressStats} className="mt-4" />
+            <RealTimeBlockEstimator
+              file={selectedFile}
+              progress={progressStats}
+              className="mt-4"
+            />
           )}
 
           {/* Policy Checkbox */}
@@ -624,8 +726,17 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
               required
               disabled={isUploading}
             />
-            <label htmlFor="policy-accept" className="text-sm text-muted-foreground">
-              Ao enviar vídeos para nossa plataforma, você concorda com nossa política de comissões e regras de publicação. Durante os primeiros 3 meses, você recebe 40% das assinaturas geradas pelo seu conteúdo. Após 3 meses, a comissão sobe para 50%. Em dezembro e no mês do seu aniversário, a comissão especial de 70% será aplicada automaticamente. Nenhum conteúdo será publicado sem a aceitação desta política.
+            <label
+              htmlFor="policy-accept"
+              className="text-sm text-muted-foreground"
+            >
+              Ao enviar vídeos para nossa plataforma, você concorda com nossa
+              política de comissões e regras de publicação. Durante os primeiros
+              3 meses, você recebe 40% das assinaturas geradas pelo seu
+              conteúdo. Após 3 meses, a comissão sobe para 50%. Em dezembro e no
+              mês do seu aniversário, a comissão especial de 70% será aplicada
+              automaticamente. Nenhum conteúdo será publicado sem a aceitação
+              desta política.
             </label>
           </div>
 

@@ -5,13 +5,19 @@ import { createClient } from "@supabase/supabase-js";
 const JWT_SECRET = process.env.JWT_SECRET || "xnema-secret-key-2024";
 import appConfig from "../../config";
 const supabaseUrl = appConfig.supabase.url as string | undefined;
-const supabaseServiceKey = appConfig.supabase.serviceRoleKey as string | undefined;
+const supabaseServiceKey = appConfig.supabase.serviceRoleKey as
+  | string
+  | undefined;
 const supabaseAnonKey = appConfig.supabase.anonKey as string | undefined;
 
 const getSupabase = () => {
-  if (!supabaseUrl) throw new Error("Supabase not configured: SUPABASE_URL is missing");
+  if (!supabaseUrl)
+    throw new Error("Supabase not configured: SUPABASE_URL is missing");
   const key = supabaseServiceKey || supabaseAnonKey;
-  if (!key) throw new Error("Supabase not configured: provide SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY");
+  if (!key)
+    throw new Error(
+      "Supabase not configured: provide SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY",
+    );
   return createClient(supabaseUrl, key);
 };
 
@@ -23,7 +29,8 @@ export const authenticateTokenSupabase = async (
   try {
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(" ")[1];
-    if (!token) return res.status(401).json({ message: "Token de acesso requerido" });
+    if (!token)
+      return res.status(401).json({ message: "Token de acesso requerido" });
 
     const decoded = jwt.verify(token, JWT_SECRET) as any;
     const userId = decoded?.userId;
@@ -34,21 +41,33 @@ export const authenticateTokenSupabase = async (
     let user: any = null;
 
     if (userId) {
-      const { data } = await sb.from("users").select("*").eq("id", userId).maybeSingle();
+      const { data } = await sb
+        .from("users")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
       user = data;
     }
 
     if (!user && email) {
-      const { data } = await sb.from("users").select("*").ilike("email", email.trim()).maybeSingle();
+      const { data } = await sb
+        .from("users")
+        .select("*")
+        .ilike("email", email.trim())
+        .maybeSingle();
       user = data;
     }
 
-    if (!user) return res.status(401).json({ message: "Usuário não encontrado" });
+    if (!user)
+      return res.status(401).json({ message: "Usuário não encontrado" });
 
     // If token carries a higher-privilege role (creator/admin), honor it for this request
     if (decoded?.role && typeof decoded.role === "string") {
       const tokenRole = String(decoded.role).toLowerCase();
-      if ((tokenRole === "creator" || tokenRole === "admin") && tokenRole !== String(user.role || "").toLowerCase()) {
+      if (
+        (tokenRole === "creator" || tokenRole === "admin") &&
+        tokenRole !== String(user.role || "").toLowerCase()
+      ) {
         user.role = tokenRole;
       }
     }

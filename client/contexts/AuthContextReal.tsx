@@ -23,7 +23,10 @@ interface AuthContextType {
   setUser: (user: AuthUser | null) => void;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ ok: boolean; message?: string; status?: number }>;
+  login: (
+    email: string,
+    password: string,
+  ) => Promise<{ ok: boolean; message?: string; status?: number }>;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -47,7 +50,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const storedUser = localStorage.getItem("xnema_user");
 
       // Se houver override de admin, confie no usuário salvo
-      const adminOverride = localStorage.getItem("xnema_admin_override") === "true";
+      const adminOverride =
+        localStorage.getItem("xnema_admin_override") === "true";
       if (adminOverride && storedUser) {
         try {
           const u = JSON.parse(storedUser);
@@ -131,7 +135,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Função de login
-  const login = async (email: string, password: string): Promise<{ ok: boolean; message?: string; status?: number }> => {
+  const login = async (
+    email: string,
+    password: string,
+  ): Promise<{ ok: boolean; message?: string; status?: number }> => {
     try {
       const safeParse = async (resp: Response) => {
         try {
@@ -154,13 +161,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(data.user);
         return { ok: true };
       }
-      const message = (data && (data.message || data.error)) || (response.status === 404 ? "usuario nao cadastrado" : "Email ou senha incorretos");
+      const message =
+        (data && (data.message || data.error)) ||
+        (response.status === 404
+          ? "usuario nao cadastrado"
+          : "Email ou senha incorretos");
       const status = response.status;
       logout();
       return { ok: false, message, status };
     } catch (error) {
       console.error("Erro no login:", error);
-      return { ok: false, message: "Erro de conexão. Verifique sua internet e tente novamente." };
+      return {
+        ok: false,
+        message: "Erro de conexão. Verifique sua internet e tente novamente.",
+      };
     }
   };
 

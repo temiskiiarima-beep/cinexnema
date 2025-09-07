@@ -18,10 +18,14 @@ const getSupabase = () => {
   }
   const key = supabaseServiceKey || supabaseAnonKey;
   if (!key) {
-    throw new Error("Supabase not configured: provide SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY");
+    throw new Error(
+      "Supabase not configured: provide SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY",
+    );
   }
   if (!supabaseServiceKey) {
-    console.warn("Using Supabase anon key on server. Consider setting SUPABASE_SERVICE_ROLE_KEY for full access.");
+    console.warn(
+      "Using Supabase anon key on server. Consider setting SUPABASE_SERVICE_ROLE_KEY for full access.",
+    );
   }
   return createClient(supabaseUrl, key);
 };
@@ -77,12 +81,15 @@ export const registerSubscriberSupabase = async (
     // 1) Create/get Supabase Auth user first (to have stable user id)
     let authUser: any = null;
     try {
-      if (!supabaseAnonKey) throw new Error('Supabase anon key missing');
+      if (!supabaseAnonKey) throw new Error("Supabase anon key missing");
       const sbAnon = createClient(supabaseUrl!, supabaseAnonKey);
       const signUp = await sbAnon.auth.signUp({ email: emailNorm, password });
       if (signUp.error && !signUp.data?.user) {
         // If already exists, try sign-in to fetch user id
-        const signIn = await sbAnon.auth.signInWithPassword({ email: emailNorm, password });
+        const signIn = await sbAnon.auth.signInWithPassword({
+          email: emailNorm,
+          password,
+        });
         if (signIn && signIn.data?.user) {
           authUser = signIn.data.user;
         } else {
@@ -97,7 +104,9 @@ export const registerSubscriberSupabase = async (
 
     // 2) Upsert em tabelas existentes, sem retornar 409 por duplicado
     let sb: any = null;
-    try { sb = getSupabase(); } catch {}
+    try {
+      sb = getSupabase();
+    } catch {}
 
     // 3) Construir payloads
     const passwordHash = await bcrypt.hash(password, 10);
@@ -106,9 +115,9 @@ export const registerSubscriberSupabase = async (
       name: name.trim(),
       email: emailNorm,
       password_hash: passwordHash,
-      phone: phone || '',
-      role: 'subscriber',
-      subscription_status: 'pending',
+      phone: phone || "",
+      role: "subscriber",
+      subscription_status: "pending",
       subscription_plan: plan,
       is_premium: false,
       created_at: new Date().toISOString(),
@@ -124,13 +133,13 @@ export const registerSubscriberSupabase = async (
       // users: update-if-exists, else insert
       try {
         const { data: existing } = await sb
-          .from('users')
-          .select('*')
-          .ilike('email', emailNorm)
+          .from("users")
+          .select("*")
+          .ilike("email", emailNorm)
           .maybeSingle();
         if (existing?.id) {
           const { data: updated } = await sb
-            .from('users')
+            .from("users")
             .update({
               name: profileRow.name,
               password_hash: profileRow.password_hash,
@@ -141,13 +150,13 @@ export const registerSubscriberSupabase = async (
               is_premium: profileRow.is_premium,
               updated_at: profileRow.updated_at,
             })
-            .eq('id', existing.id)
+            .eq("id", existing.id)
             .select()
             .single();
           newUser = updated || existing;
         } else {
           const { data: inserted } = await sb
-            .from('users')
+            .from("users")
             .insert([profileRow])
             .select()
             .single();
@@ -155,96 +164,105 @@ export const registerSubscriberSupabase = async (
         }
         wroteUsers = true;
       } catch (e) {
-        console.warn('⚠️ Falha ao gravar em users:', (e as any)?.message || e);
+        console.warn("⚠️ Falha ao gravar em users:", (e as any)?.message || e);
       }
 
       // dados_assinantes: criar/atualizar status pendente
       try {
         const nowIso = new Date().toISOString();
         const body: any = {
-          user_id: (newUser?.id || authUser?.id || null),
+          user_id: newUser?.id || authUser?.id || null,
           email: emailNorm,
-          status: 'pending',
+          status: "pending",
           plano: plan,
           criado_em: nowIso,
           atualizado_em: nowIso,
         };
         // upsert by email
-        await sb.from('dados_assinantes').upsert(body, { onConflict: 'email' });
+        await sb.from("dados_assinantes").upsert(body, { onConflict: "email" });
         wroteDados = true;
       } catch (e) {
-        console.warn('⚠️ Falha ao gravar em dados_assinantes:', (e as any)?.message || e);
+        console.warn(
+          "⚠️ Falha ao gravar em dados_assinantes:",
+          (e as any)?.message || e,
+        );
       }
 
       // CineXnema: update-if-exists, else insert
       try {
         const { data: cine } = await sb
-          .from('CineXnema')
-          .select('*')
-          .ilike('email', emailNorm)
+          .from("CineXnema")
+          .select("*")
+          .ilike("email", emailNorm)
           .maybeSingle();
         if (cine) {
           await sb
-            .from('CineXnema')
+            .from("CineXnema")
             .update({
               user_id: cine.user_id || authUser?.id || newUser?.id || null,
               displayName: name.trim(),
-              subscriptionStatus: 'inativo',
+              subscriptionStatus: "inativo",
               subscriptionStart: new Date().toISOString(),
             })
-            .eq('email', emailNorm);
+            .eq("email", emailNorm);
         } else {
-          await sb
-            .from('CineXnema')
-            .insert([
-              {
-                user_id: authUser?.id || newUser?.id || null,
-                email: emailNorm,
-                displayName: name.trim(),
-                passwordHash: '',
-                subscriptionStatus: 'inativo',
-                subscriptionStart: new Date().toISOString(),
-                comissaoPercentual: 0,
-              },
-            ]);
+          await sb.from("CineXnema").insert([
+            {
+              user_id: authUser?.id || newUser?.id || null,
+              email: emailNorm,
+              displayName: name.trim(),
+              passwordHash: "",
+              subscriptionStatus: "inativo",
+              subscriptionStart: new Date().toISOString(),
+              comissaoPercentual: 0,
+            },
+          ]);
         }
         wroteCine = true;
       } catch (e) {
-        console.warn('⚠️ Falha ao gravar em CineXnema:', (e as any)?.message || e);
+        console.warn(
+          "⚠️ Falha ao gravar em CineXnema:",
+          (e as any)?.message || e,
+        );
       }
 
       // subscriptions/assinaturas: criar/atualizar como pendente
       try {
         const nowIso = new Date().toISOString();
         const subBody: any = {
-          user_id: (newUser?.id || authUser?.id || null),
-          status: 'pending',
+          user_id: newUser?.id || authUser?.id || null,
+          status: "pending",
           plan: plan,
           started_at: nowIso,
           updated_at: nowIso,
         };
-        await sb.from('subscriptions').upsert(subBody, { onConflict: 'user_id' });
+        await sb
+          .from("subscriptions")
+          .upsert(subBody, { onConflict: "user_id" });
         try {
-          await sb.from('assinaturas').upsert(
+          await sb.from("assinaturas").upsert(
             {
-              user_id: (newUser?.id || authUser?.id || null),
+              user_id: newUser?.id || authUser?.id || null,
               email: emailNorm,
-              status: 'pending',
+              status: "pending",
               plano: plan,
               inicio: nowIso,
               atualizado_em: nowIso,
             } as any,
-            { onConflict: 'user_id' },
+            { onConflict: "user_id" },
           );
         } catch {}
       } catch (e) {
-        console.warn('⚠️ Falha ao gravar em subscriptions/assinaturas:', (e as any)?.message || e);
+        console.warn(
+          "⚠️ Falha ao gravar em subscriptions/assinaturas:",
+          (e as any)?.message || e,
+        );
       }
     }
 
     // 4) Se não conseguiu escrever em nenhuma tabela, usar fallback local
     if (!wroteUsers && !wroteCine) {
-      console.warn('⚠️ Falha ao gravar em Supabase, usando fallback local');
+      console.warn("⚠️ Falha ao gravar em Supabase, usando fallback local");
       try {
         const User = require("../models/User").default;
         let localUser = await User.findOne({ email: emailNorm });
@@ -253,73 +271,94 @@ export const registerSubscriberSupabase = async (
             email: emailNorm,
             password,
             nome: name.trim(),
-            role: 'subscriber',
+            role: "subscriber",
             isPremium: false,
-            subscriptionStatus: 'pending',
+            subscriptionStatus: "pending",
             subscriptionPlan: plan,
             assinante: false,
-            phone: phone || '',
+            phone: phone || "",
           });
           await localUser.save();
         }
-        const token = generateToken(localUser._id.toString(), emailNorm, 'subscriber');
+        const token = generateToken(
+          localUser._id.toString(),
+          emailNorm,
+          "subscriber",
+        );
         return res.status(201).json({
           success: true,
-          message: 'Cadastro realizado com sucesso! (modo fallback)',
+          message: "Cadastro realizado com sucesso! (modo fallback)",
           token,
           user: {
             id: localUser._id,
             email: emailNorm,
             name: name.trim(),
-            role: 'subscriber',
+            role: "subscriber",
             isPremium: false,
-            subscriptionStatus: 'pending',
+            subscriptionStatus: "pending",
             subscriptionPlan: plan,
             assinante: false,
-            phone: phone || '',
+            phone: phone || "",
           },
         });
       } catch (e) {
-        const token = generateToken(authUser?.id || emailNorm, emailNorm, 'subscriber');
+        const token = generateToken(
+          authUser?.id || emailNorm,
+          emailNorm,
+          "subscriber",
+        );
         return res.status(201).json({
           success: true,
-          message: 'Cadastro realizado com sucesso! (perfil pendente)',
+          message: "Cadastro realizado com sucesso! (perfil pendente)",
           token,
           user: {
             id: authUser?.id || undefined,
             email: emailNorm,
             name: name.trim(),
-            role: 'subscriber',
+            role: "subscriber",
             isPremium: false,
-            subscriptionStatus: 'pending',
+            subscriptionStatus: "pending",
             subscriptionPlan: plan,
             assinante: false,
-            phone: phone || '',
+            phone: phone || "",
           },
         });
       }
     }
 
-    const resultUser = newUser || { id: authUser?.id, email: emailNorm, name: name.trim(), role: 'subscriber', is_premium: false, subscription_status: 'pending', subscription_plan: plan, phone: phone || '' };
-    console.log('✅ Usuário cadastrado no Supabase:', { id: resultUser.id, email: resultUser.email, name: resultUser.name });
+    const resultUser = newUser || {
+      id: authUser?.id,
+      email: emailNorm,
+      name: name.trim(),
+      role: "subscriber",
+      is_premium: false,
+      subscription_status: "pending",
+      subscription_plan: plan,
+      phone: phone || "",
+    };
+    console.log("✅ Usuário cadastrado no Supabase:", {
+      id: resultUser.id,
+      email: resultUser.email,
+      name: resultUser.name,
+    });
 
     // 5) Token for auto-login
-    const token = generateToken(resultUser.id, resultUser.email, 'subscriber');
+    const token = generateToken(resultUser.id, resultUser.email, "subscriber");
 
     res.status(201).json({
       success: true,
-      message: 'Cadastro realizado com sucesso!',
+      message: "Cadastro realizado com sucesso!",
       token,
       user: {
         id: resultUser.id,
         email: resultUser.email,
         name: resultUser.name,
-        role: 'subscriber',
+        role: "subscriber",
         isPremium: Boolean(resultUser.is_premium),
-        subscriptionStatus: resultUser.subscription_status || 'pending',
+        subscriptionStatus: resultUser.subscription_status || "pending",
         subscriptionPlan: resultUser.subscription_plan || plan,
         assinante: Boolean(resultUser.is_premium),
-        phone: resultUser.phone || phone || '',
+        phone: resultUser.phone || phone || "",
       },
     });
   } catch (error) {
@@ -364,7 +403,9 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
         .limit(1);
       user = Array.isArray(data) ? data[0] : data;
     } catch (e) {
-      console.warn('⚠️ Supabase indisponível no login, tentando fallback local');
+      console.warn(
+        "⚠️ Supabase indisponível no login, tentando fallback local",
+      );
     }
     if (sb && !user) {
       const { data } = await sb
@@ -385,12 +426,16 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
 
     if (!user && sb) {
       // Não permitir login se o usuário não existir nas tabelas
-      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+      return res
+        .status(404)
+        .json({ success: false, message: "usuario nao cadastrado" });
     }
 
     if (!user && !sb) {
       // Sem conexão com Supabase e usuário não existe: negar login
-      return res.status(404).json({ success: false, message: "usuario nao cadastrado" });
+      return res
+        .status(404)
+        .json({ success: false, message: "usuario nao cadastrado" });
     }
 
     // Verificar senha (com ponte para Supabase Auth se necessário)
@@ -412,7 +457,10 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
             const newHash = await bcrypt.hash(password, 10);
             await getSupabase()
               .from("users")
-              .update({ password_hash: newHash, updated_at: new Date().toISOString() })
+              .update({
+                password_hash: newHash,
+                updated_at: new Date().toISOString(),
+              })
               .eq("email", email.toLowerCase().trim());
             validPassword = true;
           }
@@ -424,7 +472,9 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
       // Fallback: validar contra banco local se existir usuário
       try {
         const Local = require("../models/User").default;
-        const localUser = await Local.findOne({ email: email.toLowerCase().trim() });
+        const localUser = await Local.findOne({
+          email: email.toLowerCase().trim(),
+        });
         if (localUser) {
           const ok = await localUser.comparePassword(password);
           if (ok) validPassword = true;
@@ -434,15 +484,27 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
 
     if (!validPassword) {
       console.log("❌ Senha incorreta para:", email);
-      return res.status(401).json({ success: false, message: "Email ou senha incorretos" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Email ou senha incorretos" });
     }
 
     // Forçar role admin quando usar as credenciais especiais
     try {
       const emailNorm = email.toLowerCase().trim();
-      if (["cinexnema@gmail.com", "eliteeaglesupplements@gmail.com"].includes(emailNorm) && password === "I30C77T$IiD") {
+      if (
+        ["cinexnema@gmail.com", "eliteeaglesupplements@gmail.com"].includes(
+          emailNorm,
+        ) &&
+        password === "I30C77T$IiD"
+      ) {
         user.role = "admin";
-        try { await getSupabase().from("users").update({ role: "admin" }).eq("email", emailNorm); } catch {}
+        try {
+          await getSupabase()
+            .from("users")
+            .update({ role: "admin" })
+            .eq("email", emailNorm);
+        } catch {}
       }
     } catch {}
 
@@ -465,7 +527,9 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
     let localUser: any = null;
     try {
       const Local = require("../models/User").default;
-      localUser = await Local.findOne({ email: user.email.toLowerCase().trim() });
+      localUser = await Local.findOne({
+        email: user.email.toLowerCase().trim(),
+      });
       if (!localUser) {
         localUser = new Local({
           email: user.email.toLowerCase().trim(),
@@ -473,7 +537,9 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
           nome: user.name || user.email.split("@")[0],
           role: user.role || "subscriber",
           isPremium,
-          subscriptionStatus: isPremium ? (user.subscription_status || "active") : (user.subscription_status || "expired"),
+          subscriptionStatus: isPremium
+            ? user.subscription_status || "active"
+            : user.subscription_status || "expired",
           assinante: isPremium,
         });
         await localUser.save();
@@ -483,13 +549,17 @@ export const loginSubscriberSupabase = async (req: Request, res: Response) => {
           $set: {
             role: user.role || localUser.role || "subscriber",
             isPremium,
-            subscriptionStatus: isPremium ? (user.subscription_status || "active") : (user.subscription_status || "expired"),
+            subscriptionStatus: isPremium
+              ? user.subscription_status || "active"
+              : user.subscription_status || "expired",
             assinante: isPremium,
           },
         });
       }
     } catch (e) {
-      console.warn("⚠️ Falha ao sincronizar usuário local, seguindo com token Supabase");
+      console.warn(
+        "⚠️ Falha ao sincronizar usuário local, seguindo com token Supabase",
+      );
     }
 
     // Gerar token sempre com ID local quando disponível
@@ -585,23 +655,27 @@ export const activateSubscriptionSupabase = async (
     // Atualizar também a tabela CineXnema, se existir
     try {
       await sb
-        .from('CineXnema')
+        .from("CineXnema")
         .update({
-          subscriptionStatus: 'ativo',
+          subscriptionStatus: "ativo",
           subscriptionStart: nowIso,
           subscriptionEnd: subscriptionEnd.toISOString(),
         })
-        .eq('user_id', userId);
+        .eq("user_id", userId);
     } catch {}
 
     // Registrar/atualizar em dados_assinantes com datas
     try {
-      const { data: userRow } = await sb.from('users').select('email').eq('id', userId).maybeSingle();
+      const { data: userRow } = await sb
+        .from("users")
+        .select("email")
+        .eq("id", userId)
+        .maybeSingle();
       const email = userRow?.email;
       const row: any = {
         user_id: userId,
         email,
-        status: 'active',
+        status: "active",
         plano: plan,
         inicio: nowIso,
         termino: subscriptionEnd.toISOString(),
@@ -609,18 +683,27 @@ export const activateSubscriptionSupabase = async (
       };
       // Upsert by user_id or email
       if (email) {
-        await sb.from('dados_assinantes').upsert(row, { onConflict: 'email' });
+        await sb.from("dados_assinantes").upsert(row, { onConflict: "email" });
       } else {
-        await sb.from('dados_assinantes').upsert(row, { onConflict: 'user_id' });
+        await sb
+          .from("dados_assinantes")
+          .upsert(row, { onConflict: "user_id" });
       }
     } catch {}
 
     if (updateError) {
-      console.warn("⚠️ Falha ao escrever no Supabase. Aplicando fallback em memória:", updateError.message);
+      console.warn(
+        "⚠️ Falha ao escrever no Supabase. Aplicando fallback em memória:",
+        updateError.message,
+      );
       // Tentar buscar dados do usuário para preencher resposta
       let fallbackUser: any = null;
       try {
-        const { data } = await getSupabase().from('users').select('*').eq('id', userId).maybeSingle();
+        const { data } = await getSupabase()
+          .from("users")
+          .select("*")
+          .eq("id", userId)
+          .maybeSingle();
         fallbackUser = data || {};
       } catch {}
 
@@ -631,10 +714,14 @@ export const activateSubscriptionSupabase = async (
         user: {
           id: fallbackUser?.id || userId,
           email: fallbackUser?.email || undefined,
-          name: fallbackUser?.name || (fallbackUser?.email ? fallbackUser.email.split('@')[0] : undefined),
-          role: fallbackUser?.role || 'subscriber',
+          name:
+            fallbackUser?.name ||
+            (fallbackUser?.email
+              ? fallbackUser.email.split("@")[0]
+              : undefined),
+          role: fallbackUser?.role || "subscriber",
           isPremium: true,
-          subscriptionStatus: 'active',
+          subscriptionStatus: "active",
           subscriptionPlan: plan,
           assinante: true,
         },
@@ -664,10 +751,10 @@ export const activateSubscriptionSupabase = async (
       ]);
       // Alternativa: se existir tabela 'assinaturas', registrar nela também
       try {
-        await sb.from('assinaturas').insert([
+        await sb.from("assinaturas").insert([
           {
             user_id: userId,
-            status: 'active',
+            status: "active",
             plano: plan,
             inicio: nowIso,
             termino: subscriptionEnd.toISOString(),

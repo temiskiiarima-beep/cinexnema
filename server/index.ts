@@ -77,7 +77,13 @@ import {
   updateAllGracePeriods,
 } from "./routes/creator-limits";
 // Mux webhook removed (migrated to api.video only)
-import { createPreference as mpCreatePreference, handleWebhook as mpHandleWebhook, getPaymentStatus as mpGetPaymentStatus, testConfiguration as mpTestConfiguration, activateUser as mpActivateUser } from "./routes/mercadopago";
+import {
+  createPreference as mpCreatePreference,
+  handleWebhook as mpHandleWebhook,
+  getPaymentStatus as mpGetPaymentStatus,
+  testConfiguration as mpTestConfiguration,
+  activateUser as mpActivateUser,
+} from "./routes/mercadopago";
 import { notifySupabasePaymentApproved } from "./routes/integrations";
 import { checkDeviceAccess } from "./routes/device-access";
 import { saveFamilyMembers, getFamilyMembers } from "./routes/family";
@@ -114,8 +120,16 @@ export function createServer() {
   app.post("/api/ai/chat", authenticateToken, aiChat);
 
   // Creator videos + analytics (period filter)
-  app.get("/api/creator/videos", authenticateToken, getCreatorVideosWithAnalytics);
-  app.get("/api/creator/active-videos", authenticateToken, getCreatorActiveApprovedVideos);
+  app.get(
+    "/api/creator/videos",
+    authenticateToken,
+    getCreatorVideosWithAnalytics,
+  );
+  app.get(
+    "/api/creator/active-videos",
+    authenticateToken,
+    getCreatorActiveApprovedVideos,
+  );
   const { getCreatorMyVideos } = require("./routes/creator-my-videos");
   const { authCreator } = require("./middleware/authRole");
   app.get("/api/creator/my-videos", authCreator, getCreatorMyVideos);
@@ -312,7 +326,6 @@ export function createServer() {
   // Authentication routes - keep only user check
   app.post("/api/auth/check-user", checkUserExists);
 
-
   // New robust login system
   const {
     universalLogin,
@@ -322,7 +335,6 @@ export function createServer() {
     listAllUsers,
     initializeSystemUsers,
   } = require("./routes/login-system");
-
 
   // Supabase authentication system
   const {
@@ -343,7 +355,10 @@ export function createServer() {
     const { loginBasic } = require("./routes/auth-basic");
     app.post("/api/auth/login", loginBasic);
   } catch (e) {
-    console.warn("⚠️ Basic login route not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Basic login route not available:",
+      (e as any)?.message || e,
+    );
   }
 
   // Payment system with Stripe (guarded for dev without env)
@@ -367,11 +382,29 @@ export function createServer() {
     app.post("/api/payment/cancel-subscription", cancelSubscription);
   } else {
     console.warn("Stripe not configured. Payment routes are disabled in dev.");
-    app.get("/api/payment/plans", (_req, res) => res.json({ success: true, plans: [] }));
-    app.post("/api/payment/create-checkout-session", (_req, res) => res.status(501).json({ success: false, message: "Stripe not configured" }));
-    app.get("/api/payment/session-status/:sessionId", (_req, res) => res.status(501).json({ success: false, message: "Stripe not configured" }));
-    app.post("/api/payment/stripe-webhook", (_req, res) => res.status(501).json({ success: false, message: "Stripe not configured" }));
-    app.post("/api/payment/cancel-subscription", (_req, res) => res.status(501).json({ success: false, message: "Stripe not configured" }));
+    app.get("/api/payment/plans", (_req, res) =>
+      res.json({ success: true, plans: [] }),
+    );
+    app.post("/api/payment/create-checkout-session", (_req, res) =>
+      res
+        .status(501)
+        .json({ success: false, message: "Stripe not configured" }),
+    );
+    app.get("/api/payment/session-status/:sessionId", (_req, res) =>
+      res
+        .status(501)
+        .json({ success: false, message: "Stripe not configured" }),
+    );
+    app.post("/api/payment/stripe-webhook", (_req, res) =>
+      res
+        .status(501)
+        .json({ success: false, message: "Stripe not configured" }),
+    );
+    app.post("/api/payment/cancel-subscription", (_req, res) =>
+      res
+        .status(501)
+        .json({ success: false, message: "Stripe not configured" }),
+    );
   }
 
   // Supabase payments routes (subscriber/creator/me)
@@ -379,7 +412,10 @@ export function createServer() {
     const paymentsSbRouter = require("./routes/payments-supabase").default;
     app.use("/api/payments", paymentsSbRouter);
   } catch (e) {
-    console.warn("⚠️ Supabase payments routes not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Supabase payments routes not available:",
+      (e as any)?.message || e,
+    );
   }
 
   // Content catalog system
@@ -393,7 +429,10 @@ export function createServer() {
   } = require("./routes/content-catalog");
 
   // Trailers
-  const { getPublicTrailers, getSubscriberVideos } = require("./routes/trailers");
+  const {
+    getPublicTrailers,
+    getSubscriberVideos,
+  } = require("./routes/trailers");
 
   app.get("/api/content/catalog", authenticateToken, getCatalog);
   app.get("/api/content/featured", authenticateToken, getFeaturedContent);
@@ -401,7 +440,12 @@ export function createServer() {
   app.get("/api/content/watch-history", authenticateToken, getWatchHistory);
   // Public trailers and subscriber full videos
   app.get("/api/videos/public", getPublicTrailers);
-  app.get("/api/videos/subscriber", authenticateToken, requireSubscriber, getSubscriberVideos);
+  app.get(
+    "/api/videos/subscriber",
+    authenticateToken,
+    requireSubscriber,
+    getSubscriberVideos,
+  );
   // Alias for dashboard component
   app.get("/api/user/continue-watching", authenticateToken, getWatchHistory);
   app.get("/api/content/:id", authenticateToken, getContentById);
@@ -533,12 +577,19 @@ export function createServer() {
   app.get("/api/mercadopago/payment/:paymentId", mpGetPaymentStatus);
   app.get("/api/mercadopago/test", mpTestConfiguration);
   app.post("/api/mercadopago/activate-user", mpActivateUser);
-  app.post("/api/integrations/supabase/payment-approved", notifySupabasePaymentApproved);
+  app.post(
+    "/api/integrations/supabase/payment-approved",
+    notifySupabasePaymentApproved,
+  );
 
   // Device access control
   app.post("/api/auth/check-device", checkDeviceAccess);
   try {
-    const { listDevices, deleteDevice, addTrustedEmail } = require("./routes/devices");
+    const {
+      listDevices,
+      deleteDevice,
+      addTrustedEmail,
+    } = require("./routes/devices");
     app.get("/api/devices", authenticateToken, listDevices);
     app.delete("/api/devices/:id", authenticateToken, deleteDevice);
     app.post("/api/devices/trusted", authenticateToken, addTrustedEmail);
@@ -548,12 +599,18 @@ export function createServer() {
 
   // Trusted emails (admin)
   try {
-    const { listTrustedEmails, deleteTrustedEmail } = require("./routes/trusted-emails");
+    const {
+      listTrustedEmails,
+      deleteTrustedEmail,
+    } = require("./routes/trusted-emails");
     const { authAdmin } = require("./middleware/authRole");
     app.get("/api/trusted_emails", authAdmin, listTrustedEmails);
     app.delete("/api/trusted_emails/:id", authAdmin, deleteTrustedEmail);
   } catch (e) {
-    console.warn("⚠️ Trusted emails routes not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Trusted emails routes not available:",
+      (e as any)?.message || e,
+    );
   }
 
   // Family members management
@@ -566,15 +623,32 @@ export function createServer() {
 
   // Child accounts routes
   try {
-    const { createChildAccount, childLogin, getChildVideos, emancipateChild, getMyChildAccounts, emancipateChildById, checkChildEmail, emancipateChildByEmail } = require("./routes/child-accounts");
+    const {
+      createChildAccount,
+      childLogin,
+      getChildVideos,
+      emancipateChild,
+      getMyChildAccounts,
+      emancipateChildById,
+      checkChildEmail,
+      emancipateChildByEmail,
+    } = require("./routes/child-accounts");
     app.post("/api/child_accounts", authenticateToken, createChildAccount);
     app.get("/api/child_accounts", authenticateToken, getMyChildAccounts);
     app.get("/api/child_accounts/check", checkChildEmail);
     app.post("/api/child_accounts/login", childLogin);
     app.get("/api/child_accounts/videos", getChildVideos);
     app.post("/api/child_accounts/emancipate", emancipateChild);
-    app.post("/api/child_accounts/:id/emancipate", authenticateToken, emancipateChildById);
-    app.post("/api/child_accounts/emancipate-email", authenticateToken, emancipateChildByEmail);
+    app.post(
+      "/api/child_accounts/:id/emancipate",
+      authenticateToken,
+      emancipateChildById,
+    );
+    app.post(
+      "/api/child_accounts/emancipate-email",
+      authenticateToken,
+      emancipateChildByEmail,
+    );
     // Alias with dash
     app.post("/api/child-accounts", authenticateToken, createChildAccount);
     app.get("/api/child-accounts", authenticateToken, getMyChildAccounts);
@@ -582,10 +656,21 @@ export function createServer() {
     app.post("/api/child-accounts/login", childLogin);
     app.get("/api/child-accounts/videos", getChildVideos);
     app.post("/api/child-accounts/emancipate", emancipateChild);
-    app.post("/api/child-accounts/:id/emancipate", authenticateToken, emancipateChildById);
-    app.post("/api/child-accounts/emancipate-email", authenticateToken, emancipateChildByEmail);
+    app.post(
+      "/api/child-accounts/:id/emancipate",
+      authenticateToken,
+      emancipateChildById,
+    );
+    app.post(
+      "/api/child-accounts/emancipate-email",
+      authenticateToken,
+      emancipateChildByEmail,
+    );
   } catch (e) {
-    console.warn("⚠️ Child accounts routes not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Child accounts routes not available:",
+      (e as any)?.message || e,
+    );
   }
 
   // Webhook retry routes
@@ -706,9 +791,16 @@ export function createServer() {
   // Creator bank routes
   try {
     const { saveCreatorBank } = require("./routes/creator-bank");
-    app.post("/api/creators/:creatorId/bank", authenticateToken, saveCreatorBank);
+    app.post(
+      "/api/creators/:creatorId/bank",
+      authenticateToken,
+      saveCreatorBank,
+    );
   } catch (e) {
-    console.warn("⚠️ Creator bank routes not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Creator bank routes not available:",
+      (e as any)?.message || e,
+    );
   }
 
   // Creator blocks routes
@@ -748,7 +840,10 @@ export function createServer() {
 
   // Video progress endpoints
   try {
-    const { saveVideoProgress, getVideoProgress } = require("./routes/video-progress");
+    const {
+      saveVideoProgress,
+      getVideoProgress,
+    } = require("./routes/video-progress");
     app.post("/api/video-progress", saveVideoProgress);
     app.get("/api/video-progress", getVideoProgress);
     console.log("✅ Video progress endpoints loaded");
@@ -901,41 +996,80 @@ export function createServer() {
   app.get("/api/content/pending", authenticateToken, getPendingContent);
   app.post("/api/content/:contentId/view", recordView);
 
-
   // api.video routes
-  const { createVideo: apivideoCreate, uploadSource: apivideoUploadSource, apivideoUpload: apivideoMulter, getMyAnalytics: apivideoAnalytics } = require("./routes/apivideo");
+  const {
+    createVideo: apivideoCreate,
+    uploadSource: apivideoUploadSource,
+    apivideoUpload: apivideoMulter,
+    getMyAnalytics: apivideoAnalytics,
+  } = require("./routes/apivideo");
   app.post("/api/apivideo/create", authenticateToken, apivideoCreate);
-  app.post("/api/apivideo/upload/:videoId", authenticateToken, (req, res, next) => {
-    apivideoMulter.single("file")(req as any, res as any, (err: any) => {
-      if (err) {
-        const code = (err as any)?.code;
-        if (code === "LIMIT_FILE_SIZE") {
-          return res.status(413).json({ success: false, message: "Arquivo muito grande para upload via servidor. Tente um arquivo menor." });
+  app.post(
+    "/api/apivideo/upload/:videoId",
+    authenticateToken,
+    (req, res, next) => {
+      apivideoMulter.single("file")(req as any, res as any, (err: any) => {
+        if (err) {
+          const code = (err as any)?.code;
+          if (code === "LIMIT_FILE_SIZE") {
+            return res
+              .status(413)
+              .json({
+                success: false,
+                message:
+                  "Arquivo muito grande para upload via servidor. Tente um arquivo menor.",
+              });
+          }
+          return res
+            .status(400)
+            .json({ success: false, message: String(err?.message || err) });
         }
-        return res.status(400).json({ success: false, message: String(err?.message || err) });
-      }
-      next();
-    });
-  }, apivideoUploadSource);
+        next();
+      });
+    },
+    apivideoUploadSource,
+  );
   app.get("/api/apivideo/analytics/me", authenticateToken, apivideoAnalytics);
 
   // Direct browser upload helpers
-  const { getUploadToken: apivideoGetUploadToken, finalizeUpload: apivideoFinalizeUpload } = require("./routes/apivideo");
-  app.post("/api/apivideo/upload-token", authenticateToken, apivideoGetUploadToken);
+  const {
+    getUploadToken: apivideoGetUploadToken,
+    finalizeUpload: apivideoFinalizeUpload,
+  } = require("./routes/apivideo");
+  app.post(
+    "/api/apivideo/upload-token",
+    authenticateToken,
+    apivideoGetUploadToken,
+  );
   app.post("/api/apivideo/finalize", authenticateToken, apivideoFinalizeUpload);
 
   // Image upload (thumbnail)
   const { thumbnailUpload, uploadThumbnail } = require("./routes/upload");
-  app.post("/api/upload/thumbnail", authenticateToken, (req, res, next) => {
-    thumbnailUpload.single("image")(req as any, res as any, (err: any) => {
-      if (err) return res.status(400).json({ success: false, message: String(err?.message || err) });
-      next();
-    });
-  }, uploadThumbnail);
+  app.post(
+    "/api/upload/thumbnail",
+    authenticateToken,
+    (req, res, next) => {
+      thumbnailUpload.single("image")(req as any, res as any, (err: any) => {
+        if (err)
+          return res
+            .status(400)
+            .json({ success: false, message: String(err?.message || err) });
+        next();
+      });
+    },
+    uploadThumbnail,
+  );
 
   // api.video token management
-  const { setUserApiVideoToken, setMyApiVideoToken } = require("./routes/apivideo-admin");
-  app.post("/api/admin/users/:userId/apivideo-token", authenticateToken, setUserApiVideoToken);
+  const {
+    setUserApiVideoToken,
+    setMyApiVideoToken,
+  } = require("./routes/apivideo-admin");
+  app.post(
+    "/api/admin/users/:userId/apivideo-token",
+    authenticateToken,
+    setUserApiVideoToken,
+  );
   app.post("/api/apivideo/token", authenticateToken, setMyApiVideoToken);
 
   // Analytics routes for creators (Google Analytics integration)
@@ -951,12 +1085,31 @@ export function createServer() {
   // Video admin routes
   app.get("/api/admin/videos/pending", authenticateToken, getPendingVideos);
   try {
-    const { getPendingVideosSupabase, approveVideoSupabase, rejectVideoSupabase } = require("./routes/adminVideosSupabase");
-    app.get("/api/admin/videos/pending-supa", authenticateToken, getPendingVideosSupabase);
-    app.put("/api/admin/videos/:id/approve", authenticateToken, approveVideoSupabase);
-    app.put("/api/admin/videos/:id/reject", authenticateToken, rejectVideoSupabase);
+    const {
+      getPendingVideosSupabase,
+      approveVideoSupabase,
+      rejectVideoSupabase,
+    } = require("./routes/adminVideosSupabase");
+    app.get(
+      "/api/admin/videos/pending-supa",
+      authenticateToken,
+      getPendingVideosSupabase,
+    );
+    app.put(
+      "/api/admin/videos/:id/approve",
+      authenticateToken,
+      approveVideoSupabase,
+    );
+    app.put(
+      "/api/admin/videos/:id/reject",
+      authenticateToken,
+      rejectVideoSupabase,
+    );
   } catch (e) {
-    console.warn("⚠️ Admin videos Supabase routes not available:", (e as any)?.message || e);
+    console.warn(
+      "⚠️ Admin videos Supabase routes not available:",
+      (e as any)?.message || e,
+    );
   }
   app.get("/api/admin/videos", authenticateToken, getAllVideos);
   app.get(
@@ -1041,10 +1194,15 @@ export function createServer() {
         if (resp.error) throw resp.error;
         users = resp.data || [];
       } catch (e) {
-        console.warn("Supabase unavailable, falling back to Mongo for /api/admin/users");
+        console.warn(
+          "Supabase unavailable, falling back to Mongo for /api/admin/users",
+        );
         try {
           const User = require("./models/User").default;
-          const mongoUsers = await User.find({}, "_id email nome role isPremium createdAt").sort({ createdAt: -1 });
+          const mongoUsers = await User.find(
+            {},
+            "_id email nome role isPremium createdAt",
+          ).sort({ createdAt: -1 });
           users = mongoUsers.map((u: any) => ({
             id: String(u._id),
             email: u.email,
@@ -1064,10 +1222,17 @@ export function createServer() {
         subscribers: users?.filter((u) => u.role === "subscriber").length || 0,
         creators: users?.filter((u) => u.role === "creator").length || 0,
         admins: users?.filter((u) => u.role === "admin").length || 0,
-        activeSubscribers: users?.filter((u) => u.role === "subscriber" && u.is_premium).length || 0,
+        activeSubscribers:
+          users?.filter((u) => u.role === "subscriber" && u.is_premium)
+            .length || 0,
       };
 
-      res.json({ success: true, users, stats, timestamp: new Date().toISOString() });
+      res.json({
+        success: true,
+        users,
+        stats,
+        timestamp: new Date().toISOString(),
+      });
     } catch (error) {
       console.error("❌ Erro ao buscar usuários:", error);
       res.status(500).json({ message: "Erro ao buscar usuários" });
@@ -1078,7 +1243,9 @@ export function createServer() {
   app.get("/api/admin/creators-full", authenticateToken, async (req, res) => {
     try {
       if (req.userRole !== "admin") {
-        return res.status(403).json({ success: false, message: "Acesso negado" });
+        return res
+          .status(403)
+          .json({ success: false, message: "Acesso negado" });
       }
 
       let result: any[] = [];
@@ -1100,23 +1267,33 @@ export function createServer() {
         try {
           const vidsResp = await sb
             .from("videos")
-            .select("id, title, status, creator_id, views, revenue_usd, created_at")
+            .select(
+              "id, title, status, creator_id, views, revenue_usd, created_at",
+            )
             .in("creator_id", creatorIds);
           if (vidsResp.error) throw vidsResp.error;
           videos = vidsResp.data || [];
         } catch (e) {
-          console.warn("videos table not available or error fetching:", (e as any)?.message);
+          console.warn(
+            "videos table not available or error fetching:",
+            (e as any)?.message,
+          );
         }
 
         let bankRows: any[] = [];
         try {
           const bankResp = await sb
             .from("creator_bank_accounts")
-            .select("creator_id, pix_key, pix_type, holder_name, cpf, bank_name, agency, account");
+            .select(
+              "creator_id, pix_key, pix_type, holder_name, cpf, bank_name, agency, account",
+            );
           if (bankResp.error) throw bankResp.error;
           bankRows = bankResp.data || [];
         } catch (e) {
-          console.warn("creator_bank_accounts table not available:", (e as any)?.message);
+          console.warn(
+            "creator_bank_accounts table not available:",
+            (e as any)?.message,
+          );
         }
 
         const bankByCreator = bankRows.reduce((acc: any, b: any) => {
@@ -1128,7 +1305,12 @@ export function createServer() {
         for (const v of videos) {
           const key = v.creator_id;
           if (!byCreator[key]) {
-            byCreator[key] = { totalVideos: 0, totalViews: 0, totalRevenueUSD: 0, videos: [] as any[] };
+            byCreator[key] = {
+              totalVideos: 0,
+              totalViews: 0,
+              totalRevenueUSD: 0,
+              videos: [] as any[],
+            };
           }
           byCreator[key].totalVideos += 1;
           byCreator[key].totalViews += Number(v.views || 0);
@@ -1144,7 +1326,12 @@ export function createServer() {
         }
 
         result = creators.map((c: any) => {
-          const agg = byCreator[c.id] || { totalVideos: 0, totalViews: 0, totalRevenueUSD: 0, videos: [] };
+          const agg = byCreator[c.id] || {
+            totalVideos: 0,
+            totalViews: 0,
+            totalRevenueUSD: 0,
+            videos: [],
+          };
           const bank = bankByCreator[c.id] || null;
           return {
             id: c.id,
@@ -1159,21 +1346,28 @@ export function createServer() {
           };
         });
       } catch (e) {
-        console.warn("Supabase primary fetch failed for creators-full:", (e as any)?.message);
+        console.warn(
+          "Supabase primary fetch failed for creators-full:",
+          (e as any)?.message,
+        );
       }
 
       // Fallback: MongoDB creators if Supabase path failed or returned empty
       if (!result || result.length === 0) {
         try {
           const User = require("./models/User").default;
-          const creators = await User.find({ role: "creator" }).sort({ createdAt: -1 }).lean();
+          const creators = await User.find({ role: "creator" })
+            .sort({ createdAt: -1 })
+            .lean();
           result = creators.map((c: any) => ({
             id: String(c._id),
             email: c.email,
             name: c.nome || c.email?.split("@")[0],
             createdAt: c.createdAt,
-            totalVideos: (c.content?.totalVideos || c.creatorProfile?.totalVideos || 0),
-            totalViews: (c.content?.totalViews || c.creatorProfile?.totalViews || 0),
+            totalVideos:
+              c.content?.totalVideos || c.creatorProfile?.totalVideos || 0,
+            totalViews:
+              c.content?.totalViews || c.creatorProfile?.totalViews || 0,
             totalRevenueUSD: c.creatorProfile?.totalEarningsUSD || 0,
             videos: [],
             bank: null,
@@ -1183,71 +1377,99 @@ export function createServer() {
         }
       }
 
-      return res.json({ success: true, creators: result || [], total: (result || []).length });
+      return res.json({
+        success: true,
+        creators: result || [],
+        total: (result || []).length,
+      });
     } catch (error) {
       console.error("❌ Erro ao buscar criadores:", error);
-      res.status(500).json({ success: false, message: "Erro ao buscar criadores" });
+      res
+        .status(500)
+        .json({ success: false, message: "Erro ao buscar criadores" });
     }
   });
 
   // Admin: import Auth users from Supabase into public.users (upsert by email)
-  app.post("/api/admin/import-supabase-users", authenticateToken, async (req, res) => {
-    try {
-      if (req.userRole !== "admin") {
-        return res.status(403).json({ success: false, message: "Acesso negado" });
-      }
-      const { getSupabaseAdmin } = require("./utils/supabaseClient");
-      const sb = getSupabaseAdmin();
-
-      let page = 1;
-      const perPage = 1000;
-      let imported = 0;
-
-      // paginate auth users
-      // @ts-ignore - admin API available with service key
-      let resp = await sb.auth.admin.listUsers({ page, perPage });
-      while (true) {
-        const users = resp?.data?.users || [];
-        for (const au of users) {
-          const email = (au.email || "").toLowerCase();
-          if (!email) continue;
-          const name = (au.user_metadata?.full_name || au.user_metadata?.name || email.split("@")[0]).toString();
-          const role = (au.app_metadata?.role || au.user_metadata?.role || "subscriber").toString();
-          const createdAt = au.created_at || new Date().toISOString();
-
-          const up = await sb
-            .from("users")
-            .upsert(
-              [{ email, name, role, created_at: createdAt }],
-              { onConflict: "email" }
-            )
-            .select("id");
-          if (up.error) {
-            console.warn("upsert users error:", up.error.message);
-          } else {
-            imported += up.data?.length ? 1 : 0;
-          }
+  app.post(
+    "/api/admin/import-supabase-users",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        if (req.userRole !== "admin") {
+          return res
+            .status(403)
+            .json({ success: false, message: "Acesso negado" });
         }
-        // pagination
-        if (!resp?.data?.users || resp.data.users.length < perPage) break;
-        page += 1;
-        // @ts-ignore
-        resp = await sb.auth.admin.listUsers({ page, perPage });
-      }
+        const { getSupabaseAdmin } = require("./utils/supabaseClient");
+        const sb = getSupabaseAdmin();
 
-      return res.json({ success: true, imported });
-    } catch (e: any) {
-      console.error("❌ Import Supabase users failed:", e);
-      return res.status(500).json({ success: false, message: "Falha ao importar usuários" });
-    }
-  });
+        let page = 1;
+        const perPage = 1000;
+        let imported = 0;
+
+        // paginate auth users
+        // @ts-ignore - admin API available with service key
+        let resp = await sb.auth.admin.listUsers({ page, perPage });
+        while (true) {
+          const users = resp?.data?.users || [];
+          for (const au of users) {
+            const email = (au.email || "").toLowerCase();
+            if (!email) continue;
+            const name = (
+              au.user_metadata?.full_name ||
+              au.user_metadata?.name ||
+              email.split("@")[0]
+            ).toString();
+            const role = (
+              au.app_metadata?.role ||
+              au.user_metadata?.role ||
+              "subscriber"
+            ).toString();
+            const createdAt = au.created_at || new Date().toISOString();
+
+            const up = await sb
+              .from("users")
+              .upsert([{ email, name, role, created_at: createdAt }], {
+                onConflict: "email",
+              })
+              .select("id");
+            if (up.error) {
+              console.warn("upsert users error:", up.error.message);
+            } else {
+              imported += up.data?.length ? 1 : 0;
+            }
+          }
+          // pagination
+          if (!resp?.data?.users || resp.data.users.length < perPage) break;
+          page += 1;
+          // @ts-ignore
+          resp = await sb.auth.admin.listUsers({ page, perPage });
+        }
+
+        return res.json({ success: true, imported });
+      } catch (e: any) {
+        console.error("❌ Import Supabase users failed:", e);
+        return res
+          .status(500)
+          .json({ success: false, message: "Falha ao importar usuários" });
+      }
+    },
+  );
 
   // Referral/Affiliate tracking routes
   try {
-    const { trackView, trackSubscription, getCreatorReferralSummary } = require("./routes/referrals");
+    const {
+      trackView,
+      trackSubscription,
+      getCreatorReferralSummary,
+    } = require("./routes/referrals");
     app.get("/api/referrals/track-view", trackView);
     app.post("/api/referrals/track-subscription", trackSubscription);
-    app.get("/api/creator/:creatorId/referrals/summary", getCreatorReferralSummary);
+    app.get(
+      "/api/creator/:creatorId/referrals/summary",
+      getCreatorReferralSummary,
+    );
   } catch (e) {
     console.warn("Referrals routes not available:", (e as any)?.message);
   }

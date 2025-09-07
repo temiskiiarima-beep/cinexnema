@@ -200,15 +200,23 @@ export default function VisitorLanding() {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">Conteúdo dos Criadores</h2>
+              <h2 className="text-3xl font-bold mb-4">
+                Conteúdo dos Criadores
+              </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Área preparada para exibir os conteúdos reais enviados pelos criadores após aprovação do Admin.
+                Área preparada para exibir os conteúdos reais enviados pelos
+                criadores após aprovação do Admin.
               </p>
             </div>
 
             <div className="rounded-2xl border-2 border-dashed border-gray-700 bg-xnema-dark/40 p-12 text-center">
-              <p className="text-gray-300 mb-2">Nenhum conteúdo aprovado ainda.</p>
-              <p className="text-gray-400">Assim que houver aprovação, os títulos aparecerão aqui automaticamente.</p>
+              <p className="text-gray-300 mb-2">
+                Nenhum conteúdo aprovado ainda.
+              </p>
+              <p className="text-gray-400">
+                Assim que houver aprovação, os títulos aparecerão aqui
+                automaticamente.
+              </p>
             </div>
           </div>
         </section>

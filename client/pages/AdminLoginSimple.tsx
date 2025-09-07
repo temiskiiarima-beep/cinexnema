@@ -32,7 +32,9 @@ export default function AdminLoginSimple() {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
-  const [email, setEmail] = useState(() => localStorage.getItem("xnema_admin_email") || "");
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("xnema_admin_email") || "",
+  );
   const [password, setPassword] = useState("");
 
   const adminLogin = async () => {
@@ -60,7 +62,11 @@ export default function AdminLoginSimple() {
               try {
                 body = xhr.responseText ? JSON.parse(xhr.responseText) : {};
               } catch {}
-              resolve({ status: xhr.status, ok: xhr.status >= 200 && xhr.status < 300, body });
+              resolve({
+                status: xhr.status,
+                ok: xhr.status >= 200 && xhr.status < 300,
+                body,
+              });
             }
           };
           xhr.send();
@@ -179,21 +185,31 @@ export default function AdminLoginSimple() {
               {/* Admin Credentials */}
               <div className="space-y-3">
                 {!email && (
-                  <div className="text-xs text-slate-400">Admins permitidos: cinexnema@gmail.com, eliteeaglesupplements@gmail.com</div>
+                  <div className="text-xs text-slate-400">
+                    Admins permitidos: cinexnema@gmail.com,
+                    eliteeaglesupplements@gmail.com
+                  </div>
                 )}
                 <div className="space-y-1">
-                  <Label htmlFor="email" className="text-slate-300">Email do Admin</Label>
+                  <Label htmlFor="email" className="text-slate-300">
+                    Email do Admin
+                  </Label>
                   <Input
                     id="email"
                     type="email"
                     placeholder="admin@xnema.com (ex: cinexnema@gmail.com)"
                     value={email}
-                    onChange={(e) => { setEmail(e.target.value); localStorage.setItem("xnema_admin_email", e.target.value); }}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      localStorage.setItem("xnema_admin_email", e.target.value);
+                    }}
                     className="bg-slate-900/50 border-slate-700 text-slate-200 placeholder:text-slate-500"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="password" className="text-slate-300">Senha</Label>
+                  <Label htmlFor="password" className="text-slate-300">
+                    Senha
+                  </Label>
                   <Input
                     id="password"
                     type="password"
@@ -266,7 +282,6 @@ export default function AdminLoginSimple() {
                 </AlertDescription>
               </Alert>
             )}
-
 
             {/* Alternative Logins */}
             <div className="space-y-2">

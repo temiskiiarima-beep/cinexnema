@@ -13,9 +13,10 @@ export default function Categories() {
       count: 12,
       featured: {
         title: "Between Heaven and Hell",
-        image: "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=400",
-        rating: 4.9
-      }
+        image:
+          "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=400",
+        rating: 4.9,
+      },
     },
     {
       id: "acao",
@@ -25,9 +26,10 @@ export default function Categories() {
       count: 8,
       featured: {
         title: "Cidade das Sombras",
-        image: "https://images.unsplash.com/photo-1489599809568-c88341c7bfeb?w=400&h=600&fit=crop",
-        rating: 4.7
-      }
+        image:
+          "https://images.unsplash.com/photo-1489599809568-c88341c7bfeb?w=400&h=600&fit=crop",
+        rating: 4.7,
+      },
     },
     {
       id: "ficcao-cientifica",
@@ -37,9 +39,10 @@ export default function Categories() {
       count: 6,
       featured: {
         title: "Tempo Perdido",
-        image: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop",
-        rating: 4.6
-      }
+        image:
+          "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop",
+        rating: 4.6,
+      },
     },
     {
       id: "romance",
@@ -49,9 +52,10 @@ export default function Categories() {
       count: 5,
       featured: {
         title: "Romance de Verão",
-        image: "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=400&h=600&fit=crop",
-        rating: 4.5
-      }
+        image:
+          "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=400&h=600&fit=crop",
+        rating: 4.5,
+      },
     },
     {
       id: "thriller",
@@ -61,9 +65,10 @@ export default function Categories() {
       count: 7,
       featured: {
         title: "Mistérios Urbanos",
-        image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=600&fit=crop",
-        rating: 4.8
-      }
+        image:
+          "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=600&fit=crop",
+        rating: 4.8,
+      },
     },
     {
       id: "documentario",
@@ -73,9 +78,10 @@ export default function Categories() {
       count: 4,
       featured: {
         title: "Amazônia Secreta",
-        image: "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=400&h=600&fit=crop",
-        rating: 4.9
-      }
+        image:
+          "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=400&h=600&fit=crop",
+        rating: 4.9,
+      },
     },
     {
       id: "comedia",
@@ -85,9 +91,10 @@ export default function Categories() {
       count: 3,
       featured: {
         title: "Família Digital",
-        image: "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=400&h=600&fit=crop",
-        rating: 4.4
-      }
+        image:
+          "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=400&h=600&fit=crop",
+        rating: 4.4,
+      },
     },
     {
       id: "historia",
@@ -97,10 +104,11 @@ export default function Categories() {
       count: 5,
       featured: {
         title: "Raízes Brasileiras",
-        image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=600&fit=crop",
-        rating: 4.8
-      }
-    }
+        image:
+          "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=600&fit=crop",
+        rating: 4.8,
+      },
+    },
   ];
 
   const exclusiveContent = [
@@ -108,23 +116,26 @@ export default function Categories() {
       title: "Between Heaven and Hell",
       type: "Série Exclusiva",
       seasons: 7,
-      image: "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=300",
-      rating: 4.9
+      image:
+        "https://cdn.builder.io/api/v1/image/assets%2Ff280dc7f1a3b442bb1f2a4e0b57c6521%2F53ce9d12d034482db26dcf63073a2cfe?format=webp&width=300",
+      rating: 4.9,
     },
     {
       title: "Amazônia Secreta",
       type: "Documentário Original",
       episodes: 8,
-      image: "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=300&h=400&fit=crop",
-      rating: 4.9
+      image:
+        "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=300&h=400&fit=crop",
+      rating: 4.9,
     },
     {
       title: "Cidade das Sombras",
       type: "Thriller Nacional",
       seasons: 3,
-      image: "https://images.unsplash.com/photo-1489599809568-c88341c7bfeb?w=300&h=400&fit=crop",
-      rating: 4.7
-    }
+      image:
+        "https://images.unsplash.com/photo-1489599809568-c88341c7bfeb?w=300&h=400&fit=crop",
+      rating: 4.7,
+    },
   ];
 
   return (
@@ -136,23 +147,33 @@ export default function Categories() {
           <div className="relative z-10 container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h1 className="text-5xl lg:text-7xl font-bold text-foreground mb-6">
-                Explore por <span className="text-transparent bg-gradient-to-r from-xnema-orange to-xnema-purple bg-clip-text">Categoria</span>
+                Explore por{" "}
+                <span className="text-transparent bg-gradient-to-r from-xnema-orange to-xnema-purple bg-clip-text">
+                  Categoria
+                </span>
               </h1>
               <p className="text-xl lg:text-2xl text-muted-foreground mb-8 leading-relaxed">
-                Descubra conteúdo organizado por gêneros. Do drama à ficção científica, temos algo especial para cada momento.
+                Descubra conteúdo organizado por gêneros. Do drama à ficção
+                científica, temos algo especial para cada momento.
               </p>
-              
+
               <div className="grid sm:grid-cols-3 gap-8 text-center">
                 <div>
-                  <div className="text-4xl font-bold text-xnema-orange mb-2">8</div>
+                  <div className="text-4xl font-bold text-xnema-orange mb-2">
+                    8
+                  </div>
                   <div className="text-muted-foreground">Categorias</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold text-xnema-orange mb-2">50+</div>
+                  <div className="text-4xl font-bold text-xnema-orange mb-2">
+                    50+
+                  </div>
                   <div className="text-muted-foreground">Títulos</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold text-xnema-orange mb-2">4K</div>
+                  <div className="text-4xl font-bold text-xnema-orange mb-2">
+                    4K
+                  </div>
                   <div className="text-muted-foreground">Qualidade</div>
                 </div>
               </div>
@@ -176,27 +197,37 @@ export default function Categories() {
                           className="w-full h-full object-cover transition-transform group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/30" />
-                        
+
                         <div className="absolute bottom-3 left-3">
                           <div className="flex items-center space-x-1 text-white">
                             <Star className="w-3 h-3 fill-current" />
-                            <span className="text-xs font-semibold">{category.featured.rating}</span>
+                            <span className="text-xs font-semibold">
+                              {category.featured.rating}
+                            </span>
                           </div>
                         </div>
                       </div>
-                      
+
                       {/* Content */}
                       <div className="col-span-3 p-6 flex flex-col justify-between">
                         <div>
-                          <div className={`inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gradient-to-r ${category.color} mb-3`}>
+                          <div
+                            className={`inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gradient-to-r ${category.color} mb-3`}
+                          >
                             {category.count} títulos
                           </div>
-                          <h3 className="text-2xl font-bold text-foreground mb-2">{category.name}</h3>
-                          <p className="text-muted-foreground text-sm mb-4">{category.description}</p>
+                          <h3 className="text-2xl font-bold text-foreground mb-2">
+                            {category.name}
+                          </h3>
+                          <p className="text-muted-foreground text-sm mb-4">
+                            {category.description}
+                          </p>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-muted-foreground">Destaque: {category.featured.title}</span>
+                          <span className="text-sm text-muted-foreground">
+                            Destaque: {category.featured.title}
+                          </span>
                           <ArrowRight className="w-5 h-5 text-xnema-orange group-hover:translate-x-1 transition-transform" />
                         </div>
                       </div>
@@ -219,7 +250,7 @@ export default function Categories() {
                 Produções originais que você só encontra aqui
               </p>
             </div>
-            
+
             <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
               {exclusiveContent.map((content, index) => (
                 <div key={index} className="group cursor-pointer">
@@ -230,33 +261,44 @@ export default function Categories() {
                       className="w-full h-full object-cover transition-transform group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    
+
                     <div className="absolute top-3 right-3">
                       <div className="bg-xnema-purple text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center space-x-1">
                         <Crown className="w-3 h-3" />
                         <span>EXCLUSIVO</span>
                       </div>
                     </div>
-                    
+
                     <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform">
-                      <Button size="sm" className="w-full bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white border-white/30">
+                      <Button
+                        size="sm"
+                        className="w-full bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white border-white/30"
+                      >
                         <Play className="w-4 h-4 mr-2" />
                         Assistir Agora
                       </Button>
                     </div>
                   </div>
-                  
+
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-xnema-orange font-medium">{content.type}</span>
+                      <span className="text-sm text-xnema-orange font-medium">
+                        {content.type}
+                      </span>
                       <div className="flex items-center space-x-1">
                         <Star className="w-4 h-4 text-xnema-orange fill-current" />
-                        <span className="text-sm text-muted-foreground">{content.rating}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {content.rating}
+                        </span>
                       </div>
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-1">{content.title}</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-1">
+                      {content.title}
+                    </h3>
                     <p className="text-sm text-muted-foreground">
-                      {content.seasons ? `${content.seasons} Temporadas` : `${content.episodes} Episódios`}
+                      {content.seasons
+                        ? `${content.seasons} Temporadas`
+                        : `${content.episodes} Episódios`}
                     </p>
                   </div>
                 </div>
@@ -272,18 +314,25 @@ export default function Categories() {
               Acesse Todo o Catálogo
             </h2>
             <p className="text-xl text-black/80 mb-8 max-w-2xl mx-auto">
-              Assine agora e tenha acesso completo a todas as categorias e conteúdo exclusivo da XNEMA.
+              Assine agora e tenha acesso completo a todas as categorias e
+              conteúdo exclusivo da XNEMA.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="outline" className="bg-black text-white hover:bg-gray-900 border-black font-semibold text-lg px-8 py-4" asChild>
-                <Link to="/pricing">
-                  Assinar Premium
-                </Link>
+              <Button
+                size="lg"
+                variant="outline"
+                className="bg-black text-white hover:bg-gray-900 border-black font-semibold text-lg px-8 py-4"
+                asChild
+              >
+                <Link to="/pricing">Assinar Premium</Link>
               </Button>
-              <Button size="lg" variant="outline" className="bg-white/20 text-black hover:bg-white/30 border-black font-semibold text-lg px-8 py-4" asChild>
-                <Link to="/catalog">
-                  Explorar Catálogo
-                </Link>
+              <Button
+                size="lg"
+                variant="outline"
+                className="bg-white/20 text-black hover:bg-white/30 border-black font-semibold text-lg px-8 py-4"
+                asChild
+              >
+                <Link to="/catalog">Explorar Catálogo</Link>
               </Button>
             </div>
           </div>

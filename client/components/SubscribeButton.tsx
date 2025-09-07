@@ -25,12 +25,20 @@ export default function SubscribeButton({
       navigate(`/pricing?plan=${plan}`);
     } else {
       const redirectTarget = `/pricing?plan=${plan}`;
-      navigate(`/login/subscriber?redirect=${encodeURIComponent(redirectTarget)}`);
+      navigate(
+        `/login/subscriber?redirect=${encodeURIComponent(redirectTarget)}`,
+      );
     }
   };
 
   return (
-    <Button onClick={handleClick} className={className} size={size} variant={variant} {...rest}>
+    <Button
+      onClick={handleClick}
+      className={className}
+      size={size}
+      variant={variant}
+      {...rest}
+    >
       {children}
     </Button>
   );

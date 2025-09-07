@@ -81,9 +81,14 @@ export const requireSubscriber = async (
         .ilike("email", email.trim())
         .maybeSingle();
 
-      const subEnd = userRow?.subscription_end ? new Date(userRow.subscription_end) : null;
+      const subEnd = userRow?.subscription_end
+        ? new Date(userRow.subscription_end)
+        : null;
       const notExpired = !subEnd || subEnd.getTime() > Date.now();
-      isPaid = Boolean(userRow?.is_premium) && String(userRow?.subscription_status || "").toLowerCase() === "active" && notExpired;
+      isPaid =
+        Boolean(userRow?.is_premium) &&
+        String(userRow?.subscription_status || "").toLowerCase() === "active" &&
+        notExpired;
       if (!isCreator) {
         const dbRole = String(userRow?.role || "").toLowerCase();
         isCreator = dbRole.includes("creator");
@@ -92,9 +97,14 @@ export const requireSubscriber = async (
       // Supabase unavailable - fallback to local user store
       try {
         const LocalUser = require("../models/User").default;
-        const local = await LocalUser.findOne({ email: email.toLowerCase().trim() });
-        const sub = String(local?.subscriptionStatus || local?.subscription_status || "").toLowerCase();
-        isPaid = Boolean(local?.isPremium) && (sub === "active" || sub === "ativo");
+        const local = await LocalUser.findOne({
+          email: email.toLowerCase().trim(),
+        });
+        const sub = String(
+          local?.subscriptionStatus || local?.subscription_status || "",
+        ).toLowerCase();
+        isPaid =
+          Boolean(local?.isPremium) && (sub === "active" || sub === "ativo");
         isCreator = isCreator || String(local?.role || "").includes("creator");
       } catch {}
     }
@@ -107,17 +117,30 @@ export const requireSubscriber = async (
       if (isPaid) return next();
       try {
         const LocalUser = require("../models/User").default;
-        const local = await LocalUser.findOne({ email: email.toLowerCase().trim() });
-        const graceEnd = local?.creatorProfile?.graceEndDate ? new Date(local.creatorProfile.graceEndDate) : null;
+        const local = await LocalUser.findOne({
+          email: email.toLowerCase().trim(),
+        });
+        const graceEnd = local?.creatorProfile?.graceEndDate
+          ? new Date(local.creatorProfile.graceEndDate)
+          : null;
         if (graceEnd && Date.now() >= graceEnd.getTime()) {
           return next();
         }
       } catch {}
-      return res.status(403).json({ message: "Acesso restrito. Criador sem pagamento e ainda no período de carência." });
+      return res
+        .status(403)
+        .json({
+          message:
+            "Acesso restrito. Criador sem pagamento e ainda no período de carência.",
+        });
     }
 
     // Default deny for non-subscribers
-    return res.status(403).json({ message: "Assinatura ativa necessária para acessar este conteúdo." });
+    return res
+      .status(403)
+      .json({
+        message: "Assinatura ativa necessária para acessar este conteúdo.",
+      });
   } catch (error) {
     return res.status(403).json({ message: "Falha na verificação de acesso" });
   }

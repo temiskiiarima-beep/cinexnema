@@ -57,7 +57,6 @@ export function Header() {
             <span>Contato</span>
           </Link>
 
-
           {user?.role === "creator" && (
             <>
               <Link
@@ -110,11 +109,20 @@ export function Header() {
               // Usuário logado
               <div className="flex items-center space-x-3 sm:space-x-4 md:space-x-5">
                 <div className="hidden sm:flex flex-col items-end text-right leading-tight">
-                  <p className="text-xs md:text-sm text-muted-foreground">Seja bem-vindo,</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Seja bem-vindo,
+                  </p>
                   <div className="flex items-center gap-1.5 md:gap-2">
-                    <span className="font-semibold text-foreground truncate max-w-[18ch] md:max-w-[24ch]" title={user.name}>{user.name}</span>
+                    <span
+                      className="font-semibold text-foreground truncate max-w-[18ch] md:max-w-[24ch]"
+                      title={user.name}
+                    >
+                      {user.name}
+                    </span>
                     {user.assinante && (
-                      <span className="hidden md:inline text-[10px] px-2 py-0.5 rounded-full border border-muted-foreground/30 text-muted-foreground">Premium</span>
+                      <span className="hidden md:inline text-[10px] px-2 py-0.5 rounded-full border border-muted-foreground/30 text-muted-foreground">
+                        Premium
+                      </span>
                     )}
                   </div>
                 </div>
@@ -125,12 +133,22 @@ export function Header() {
                     asChild
                     className="h-6 px-2 text-[10px] leading-none"
                   >
-                    <Link to="/admin-dashboard" className="px-0">ADM</Link>
+                    <Link to="/admin-dashboard" className="px-0">
+                      ADM
+                    </Link>
                   </Button>
                 )}
                 <Button variant="ghost" size="sm" asChild>
                   <Link
-                    to={user.role === "admin" ? "/admin-dashboard" : user.role === "creator" ? "/creator-portal" : user.role === "subscriber" ? "/subscriber-dashboard" : "/smart-dashboard"}
+                    to={
+                      user.role === "admin"
+                        ? "/admin-dashboard"
+                        : user.role === "creator"
+                          ? "/creator-portal"
+                          : user.role === "subscriber"
+                            ? "/subscriber-dashboard"
+                            : "/smart-dashboard"
+                    }
                     className="text-foreground hover:text-xnema-orange"
                   >
                     <div className="flex items-center space-x-1">
@@ -145,7 +163,10 @@ export function Header() {
                     size="sm"
                     className="px-3 h-8 rounded-lg font-bold text-white bg-gradient-to-r from-purple-500 via-pink-500 to-yellow-500 bg-[length:200%_200%] animate-gradient"
                   >
-                    <Link to="/creator?tab=content" className="flex items-center gap-2">
+                    <Link
+                      to="/creator?tab=content"
+                      className="flex items-center gap-2"
+                    >
                       <Crown className="w-4 h-4" />
                       <span className="hidden sm:inline">Creator</span>
                     </Link>
@@ -170,9 +191,11 @@ export function Header() {
                   asChild
                   className="h-6 px-2 text-[10px] leading-none"
                 >
-                  <Link to="/login/admin" className="px-0">ADM</Link>
+                  <Link to="/login/admin" className="px-0">
+                    ADM
+                  </Link>
                 </Button>
-                {(!localStorage.getItem("xnema_token")) && (
+                {!localStorage.getItem("xnema_token") && (
                   <Button variant="ghost" size="sm" asChild>
                     <Link
                       to="/login/subscriber"

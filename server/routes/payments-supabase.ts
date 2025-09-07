@@ -23,9 +23,12 @@ router.post(
         return res.status(401).json({ error: "Token inválido" });
       }
 
-      const { amount, currency, plan, payment_method, transaction_id } = req.body || {};
+      const { amount, currency, plan, payment_method, transaction_id } =
+        req.body || {};
       if (!amount || !currency || !plan || !payment_method || !transaction_id) {
-        return res.status(400).json({ error: "Parâmetros obrigatórios ausentes" });
+        return res
+          .status(400)
+          .json({ error: "Parâmetros obrigatórios ausentes" });
       }
 
       const now = new Date();
@@ -51,39 +54,38 @@ router.post(
         .select()
         .limit(1);
 
-      if (paymentError) return res.status(400).json({ error: paymentError.message || paymentError });
+      if (paymentError)
+        return res
+          .status(400)
+          .json({ error: paymentError.message || paymentError });
 
       // Upsert assinatura ativa
-      await sb
-        .from("subscriptions")
-        .upsert(
-          {
-            user_id: user.id,
-            status: "active",
-            plan,
-            started_at: nowIso,
-            ends_at: endsAt.toISOString(),
-            updated_at: nowIso,
-          },
-          { onConflict: "user_id" },
-        );
+      await sb.from("subscriptions").upsert(
+        {
+          user_id: user.id,
+          status: "active",
+          plan,
+          started_at: nowIso,
+          ends_at: endsAt.toISOString(),
+          updated_at: nowIso,
+        },
+        { onConflict: "user_id" },
+      );
 
       // Upsert dados_assinantes
       try {
-        await sb
-          .from("dados_assinantes")
-          .upsert(
-            {
-              user_id: user.id,
-              email: user.email,
-              status: "ativa",
-              plano: plan,
-              inicio: nowIso,
-              termino: endsAt.toISOString(),
-              atualizado_em: nowIso,
-            } as any,
-            { onConflict: "user_id" },
-          );
+        await sb.from("dados_assinantes").upsert(
+          {
+            user_id: user.id,
+            email: user.email,
+            status: "ativa",
+            plano: plan,
+            inicio: nowIso,
+            termino: endsAt.toISOString(),
+            atualizado_em: nowIso,
+          } as any,
+          { onConflict: "user_id" },
+        );
       } catch {}
 
       // Atualizar flags no users
@@ -101,7 +103,10 @@ router.post(
           .eq("id", user.id);
       } catch {}
 
-      return res.json({ payment: paymentData?.[0] || null, subscription_status: "active" });
+      return res.json({
+        payment: paymentData?.[0] || null,
+        subscription_status: "active",
+      });
     } catch (err: any) {
       return res.status(500).json({ error: err.message || String(err) });
     }
@@ -120,9 +125,12 @@ router.post(
         return res.status(401).json({ error: "Token inválido" });
       }
 
-      const { amount, currency, payment_method, transaction_id } = req.body || {};
+      const { amount, currency, payment_method, transaction_id } =
+        req.body || {};
       if (!amount || !currency || !payment_method || !transaction_id) {
-        return res.status(400).json({ error: "Parâmetros obrigatórios ausentes" });
+        return res
+          .status(400)
+          .json({ error: "Parâmetros obrigatórios ausentes" });
       }
 
       // Buscar criador
@@ -131,8 +139,12 @@ router.post(
         .select("*")
         .eq("id", user.id)
         .maybeSingle();
-      if (creatorError) return res.status(400).json({ error: creatorError.message || creatorError });
-      if (!creator) return res.status(404).json({ error: "Criador não encontrado" });
+      if (creatorError)
+        return res
+          .status(400)
+          .json({ error: creatorError.message || creatorError });
+      if (!creator)
+        return res.status(404).json({ error: "Criador não encontrado" });
 
       const createdAt = new Date(creator.created_at || new Date());
       const graceEnd = addMonths(createdAt, 3);
@@ -166,7 +178,10 @@ router.post(
         .select()
         .limit(1);
 
-      if (paymentError) return res.status(400).json({ error: paymentError.message || paymentError });
+      if (paymentError)
+        return res
+          .status(400)
+          .json({ error: paymentError.message || paymentError });
 
       // Atualizar status do criador (apenas rótulo informativo)
       try {
@@ -176,7 +191,10 @@ router.post(
           .eq("id", user.id);
       } catch {}
 
-      return res.json({ payment: paymentData?.[0] || null, comissaoPercentual });
+      return res.json({
+        payment: paymentData?.[0] || null,
+        comissaoPercentual,
+      });
     } catch (err: any) {
       return res.status(500).json({ error: err.message || String(err) });
     }
@@ -191,7 +209,8 @@ router.get(
     try {
       const sb = getSupabaseAdmin();
       const user = req.user;
-      if (!user || !user.id) return res.status(401).json({ error: "Token inválido" });
+      if (!user || !user.id)
+        return res.status(401).json({ error: "Token inválido" });
 
       const { data, error } = await sb
         .from("payments")
@@ -199,7 +218,10 @@ router.get(
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) return res.status(400).json({ error: error.message || error });
-      return res.json({ tipo: user.role || "subscriber", payments: data || [] });
+      return res.json({
+        tipo: user.role || "subscriber",
+        payments: data || [],
+      });
     } catch (err: any) {
       return res.status(500).json({ error: err.message || String(err) });
     }
