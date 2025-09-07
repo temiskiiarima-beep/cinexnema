@@ -19,16 +19,46 @@ const storage = multer.diskStorage({
 
 export const apivideoUpload = multer({ storage });
 
-const API_BASE = "https://ws.api.video";
+const API_BASE = process.env.API_VIDEO_BASE_URL || "https://ws.api.video";
+
+async function exchangeApiKeyForToken(apiKey: string): Promise<string | null> {
+  try {
+    const resp = await fetch(`${API_BASE}/auth/api-key`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ apiKey }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) return null;
+    return data?.access_token || data?.token || null;
+  } catch {
+    return null;
+  }
+}
 
 async function resolveApiVideoToken(userId?: string) {
-  const envToken = process.env.API_VIDEO_API_KEY;
-  if (envToken) return envToken;
+  // 1) Environment: allow API key (starting with 'api_' or 'sandbox_') or ready access token (JWT-like)
+  const envKeyOrToken = process.env.API_VIDEO_API_KEY || process.env.APIVIDEO_API_KEY || process.env.APIVIDEO_ACCESS_TOKEN || process.env.API_VIDEO_ACCESS_TOKEN;
+  if (envKeyOrToken) {
+    if (/^api_|^sandbox_/i.test(envKeyOrToken)) {
+      const t = await exchangeApiKeyForToken(envKeyOrToken);
+      if (t) return t;
+    } else {
+      return envKeyOrToken;
+    }
+  }
+  // 2) User-specific value in Supabase
   if (!userId) return null;
   try {
     const sb = getSupabaseAdmin();
     const { data } = await sb.from("users").select("apivideo_token").eq("id", userId).maybeSingle();
-    return (data as any)?.apivideo_token || null;
+    const val = (data as any)?.apivideo_token || null;
+    if (!val) return null;
+    if (/^api_|^sandbox_/i.test(val)) {
+      const t = await exchangeApiKeyForToken(val);
+      return t;
+    }
+    return val;
   } catch {
     return null;
   }
