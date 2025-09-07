@@ -3,6 +3,7 @@ import User from "../models/User";
 import { z } from "zod";
 import { getSupabaseAdmin } from "../utils/supabaseClient";
 import bcrypt from "bcryptjs";
+import { generateToken } from "../middleware/auth";
 
 // Validation schema for creator registration
 const creatorRegistrationSchema = z.object({
@@ -48,71 +49,71 @@ export const registerCreator: RequestHandler = async (req, res) => {
       } as any;
       await existingUser.save();
 
-      // Mirror/update in Supabase for existing users
-      try {
-        const sb = getSupabaseAdmin();
-        // Ensure users.role contains creator and basic flags
-        const password_hash = await bcrypt.hash(validatedData.password, 10);
-        await sb
-          .from("users")
-          .upsert(
-            {
-              email: validatedData.email.toLowerCase(),
-              name: validatedData.nome,
-              password_hash,
-              role: newRole,
-              is_premium: false,
-              subscription_status: "inactive",
-              subscription_plan: null,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "email" },
-          );
+      // Mirror/update in Supabase for existing users (obrigatório)
+      const sb = getSupabaseAdmin();
+      const password_hash = await bcrypt.hash(validatedData.password, 10);
 
-        // Create or update creators row
-        await sb
-          .from("creators")
-          .upsert(
-            {
-              email: validatedData.email.toLowerCase(),
-              name: validatedData.nome,
-              bio: validatedData.description || existingUser.creatorProfile?.description || "",
-              whatsapp: validatedData.whatsapp || existingUser.creatorProfile?.whatsapp || "",
-              status: "pending",
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "email" },
-          );
+      const upUsers = await sb
+        .from("users")
+        .upsert(
+          {
+            email: validatedData.email.toLowerCase(),
+            name: validatedData.nome,
+            password_hash,
+            role: newRole,
+            is_premium: false,
+            subscription_status: "inactive",
+            subscription_plan: null,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        )
+        .select("id,email,role")
+        .maybeSingle();
+      if (upUsers.error) return res.status(500).json({ success: false, message: upUsers.error.message });
 
-        // Ensure CineXnema mirror exists
-        const { data: sbUser } = await sb
-          .from("users")
-          .select("id")
-          .eq("email", validatedData.email.toLowerCase())
-          .maybeSingle();
-        await sb
-          .from("CineXnema")
-          .upsert(
-            {
-              user_id: sbUser?.id || null,
-              email: validatedData.email.toLowerCase(),
-              displayName: validatedData.nome,
-              passwordHash: "",
-              subscriptionStatus: "inativo",
-              subscriptionStart: new Date().toISOString(),
-              comissaoPercentual: typeof existingUser.comissaoPercentual === "number" ? existingUser.comissaoPercentual : 70,
-            },
-            { onConflict: "email" },
-          );
-      } catch (e) {
-        console.warn("Supabase mirror (existing creator) skipped:", (e as any)?.message || e);
-      }
+      const upCreators = await sb
+        .from("creators")
+        .upsert(
+          {
+            email: validatedData.email.toLowerCase(),
+            name: validatedData.nome,
+            bio: validatedData.description || existingUser.creatorProfile?.description || "",
+            whatsapp: validatedData.whatsapp || existingUser.creatorProfile?.whatsapp || "",
+            status: "pending",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        )
+        .select("id,email,status")
+        .maybeSingle();
+      if (upCreators.error) return res.status(500).json({ success: false, message: upCreators.error.message });
 
+      const sbUserId = upUsers.data?.id || null;
+      const upCnx = await sb
+        .from("CineXnema")
+        .upsert(
+          {
+            user_id: sbUserId,
+            email: validatedData.email.toLowerCase(),
+            displayName: validatedData.nome,
+            passwordHash: "",
+            subscriptionStatus: "inativo",
+            subscriptionStart: new Date().toISOString(),
+            comissaoPercentual: typeof existingUser.comissaoPercentual === "number" ? existingUser.comissaoPercentual : 70,
+          },
+          { onConflict: "email" },
+        );
+      if (upCnx.error) return res.status(500).json({ success: false, message: upCnx.error.message });
+
+      // Emitir token imediado e retornar
+      const token = generateToken(String(existingUser._id), validatedData.email.toLowerCase(), "creator");
       return res.status(200).json({
         success: true,
-        message: "Solicitação de criador registrada para usuário existente",
-        data: { id: existingUser._id, email: existingUser.email, role: existingUser.role, status: existingUser.creatorProfile?.status },
+        message: "Criador registrado",
+        token,
+        user: { id: String(existingUser._id), email: validatedData.email.toLowerCase(), name: validatedData.nome, role: "creator" },
       });
     }
 
@@ -148,68 +149,64 @@ export const registerCreator: RequestHandler = async (req, res) => {
     const creator = new User(creatorData);
     await creator.save();
 
-    // Mirror creator into Supabase users/creators/CineXnema tables
-    try {
-      const sb = getSupabaseAdmin();
-      const password_hash = await bcrypt.hash(validatedData.password, 10);
+    // Mirror creator into Supabase users/creators/CineXnema tables (obrigatório)
+    const sb = getSupabaseAdmin();
+    const password_hash = await bcrypt.hash(validatedData.password, 10);
 
-      // Upsert in users
-      await sb
-        .from("users")
-        .upsert(
-          {
-            email: validatedData.email.toLowerCase(),
-            name: validatedData.nome,
-            password_hash,
-            role: "creator",
-            is_premium: false,
-            subscription_status: "inactive",
-            subscription_plan: null,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "email" },
-        );
+    const upUsers = await sb
+      .from("users")
+      .upsert(
+        {
+          email: validatedData.email.toLowerCase(),
+          name: validatedData.nome,
+          password_hash,
+          role: "creator",
+          is_premium: false,
+          subscription_status: "inactive",
+          subscription_plan: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "email" },
+      )
+      .select("id,email,role")
+      .maybeSingle();
+    if (upUsers.error) return res.status(500).json({ success: false, message: upUsers.error.message });
 
-      // Upsert creators profile (pending)
-      await sb
-        .from("creators")
-        .upsert(
-          {
-            email: validatedData.email.toLowerCase(),
-            name: validatedData.nome,
-            bio: validatedData.description || "",
-            whatsapp: validatedData.whatsapp || "",
-            status: "pending",
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "email" },
-        );
+    const upCreators = await sb
+      .from("creators")
+      .upsert(
+        {
+          email: validatedData.email.toLowerCase(),
+          name: validatedData.nome,
+          bio: validatedData.description || "",
+          whatsapp: validatedData.whatsapp || "",
+          status: "pending",
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "email" },
+      )
+      .select("id,email,status")
+      .maybeSingle();
+    if (upCreators.error) return res.status(500).json({ success: false, message: upCreators.error.message });
 
-      // Mirror to CineXnema table for platform-wide identity
-      const { data: sbUser } = await sb
-        .from("users")
-        .select("id")
-        .eq("email", validatedData.email.toLowerCase())
-        .maybeSingle();
-      await sb
-        .from("CineXnema")
-        .upsert(
-          {
-            user_id: sbUser?.id || null,
-            email: validatedData.email.toLowerCase(),
-            displayName: validatedData.nome,
-            passwordHash: "",
-            subscriptionStatus: "inativo",
-            subscriptionStart: new Date().toISOString(),
-            comissaoPercentual: 70,
-          },
-          { onConflict: "email" },
-        );
-    } catch (e) {
-      console.warn("Supabase indisponível ou falha ao salvar criador em users/creators/CineXnema:", (e as any)?.message || e);
-    }
+    const sbUserId = upUsers.data?.id || null;
+    const upCnx = await sb
+      .from("CineXnema")
+      .upsert(
+        {
+          user_id: sbUserId,
+          email: validatedData.email.toLowerCase(),
+          displayName: validatedData.nome,
+          passwordHash: "",
+          subscriptionStatus: "inativo",
+          subscriptionStart: new Date().toISOString(),
+          comissaoPercentual: 70,
+        },
+        { onConflict: "email" },
+      );
+    if (upCnx.error) return res.status(500).json({ success: false, message: upCnx.error.message });
 
     // Generate affiliate link immediately
     try {
@@ -234,15 +231,16 @@ export const registerCreator: RequestHandler = async (req, res) => {
     Período de carência solicitado: ${validatedData.gracePeriod} meses
     `);
 
+    const token = generateToken(String(creator.id), validatedData.email.toLowerCase(), "creator");
     return res.status(201).json({
       success: true,
-      message: "Solicitação enviada com sucesso! Aguarde aprovação da equipe.",
-      data: {
-        id: creator.id,
-        nome: creator.nome,
-        email: creator.email,
-        status: creator.creatorProfile?.status,
-        gracePeriod: creator.creatorProfile?.gracePeriod,
+      message: "Criador cadastrado com sucesso!",
+      token,
+      user: {
+        id: String(creator.id),
+        email: validatedData.email.toLowerCase(),
+        name: validatedData.nome,
+        role: "creator",
       },
     });
 
