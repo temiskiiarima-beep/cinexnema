@@ -209,7 +209,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
     let sb = getSupabaseAdmin();
     const password_hash = await bcrypt.hash(validatedData.password, 10);
 
-    const upUsers = await sb
+    let upUsers = await sb
       .from("users")
       .upsert(
         {
@@ -227,6 +227,27 @@ export const registerCreator: RequestHandler = async (req, res) => {
       )
       .select("id,email,role")
       .maybeSingle();
+    if (upUsers.error && String(upUsers.error.message || "").toLowerCase().includes("invalid api key")) {
+      sb = getSupabaseAnon();
+      upUsers = await sb
+        .from("users")
+        .upsert(
+          {
+            email: validatedData.email.toLowerCase(),
+            name: validatedData.nome,
+            password_hash,
+            role: "creator",
+            is_premium: false,
+            subscription_status: "inactive",
+            subscription_plan: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        )
+        .select("id,email,role")
+        .maybeSingle();
+    }
     if (upUsers.error) return res.status(500).json({ success: false, message: upUsers.error.message });
 
     const upCreators = await sb
@@ -279,7 +300,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
     }
 
     // Send notification to admins (in production, this would be email/SMS)
-    console.log(`���� Nova solicitação de criador:
+    console.log(`🔔 Nova solicitação de criador:
     Nome: ${validatedData.nome}
     Email: ${validatedData.email}
     WhatsApp: ${validatedData.whatsapp}
