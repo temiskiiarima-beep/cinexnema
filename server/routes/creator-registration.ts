@@ -206,7 +206,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
     await creator.save();
 
     // Mirror creator into Supabase users/creators/CineXnema tables (obrigatório)
-    const sb = getSupabaseAdmin();
+    let sb = getSupabaseAdmin();
     const password_hash = await bcrypt.hash(validatedData.password, 10);
 
     const upUsers = await sb
@@ -279,7 +279,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
     }
 
     // Send notification to admins (in production, this would be email/SMS)
-    console.log(`🔔 Nova solicitação de criador:
+    console.log(`���� Nova solicitação de criador:
     Nome: ${validatedData.nome}
     Email: ${validatedData.email}
     WhatsApp: ${validatedData.whatsapp}
