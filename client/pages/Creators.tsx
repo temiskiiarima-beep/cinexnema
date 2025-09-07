@@ -40,7 +40,7 @@ export default function Creators() {
     },
     {
       icon: Shield,
-      title: "Proteção de Conteúdo",
+      title: "Proteção de Conte��do",
       description: "DRM e tecnologias anti-pirataria para proteger seu trabalho contra distribuição não autorizada."
     }
   ];
@@ -105,7 +105,7 @@ export default function Creators() {
                   className="bg-xnema-orange hover:bg-xnema-orange/90 text-black font-semibold text-lg px-8 py-4"
                   asChild
                 >
-                  <Link to="/creator-login">
+                  <Link to="/register/creator">
                     <Crown className="w-5 h-5 mr-2" />
                     Portal do Criador
                   </Link>
