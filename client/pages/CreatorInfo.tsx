@@ -43,7 +43,7 @@ export default function CreatorInfo() {
             <Button className="bg-gradient-to-r from-xnema-orange to-xnema-purple text-black" onClick={() => navigate("/creator-login")}>
               Entrar no Portal
             </Button>
-            <Button variant="outline" onClick={() => navigate("/login-select")}>
+            <Button variant="outline" onClick={() => navigate("/register/creator")}>
               Virar Criador <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </CardContent>
