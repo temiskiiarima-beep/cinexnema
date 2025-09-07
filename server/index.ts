@@ -919,6 +919,11 @@ export function createServer() {
   }, apivideoUploadSource);
   app.get("/api/apivideo/analytics/me", authenticateToken, apivideoAnalytics);
 
+  // Direct browser upload helpers
+  const { getUploadToken: apivideoGetUploadToken, finalizeUpload: apivideoFinalizeUpload } = require("./routes/apivideo");
+  app.post("/api/apivideo/upload-token", authenticateToken, apivideoGetUploadToken);
+  app.post("/api/apivideo/finalize", authenticateToken, apivideoFinalizeUpload);
+
   // Image upload (thumbnail)
   const { thumbnailUpload, uploadThumbnail } = require("./routes/upload");
   app.post("/api/upload/thumbnail", authenticateToken, (req, res, next) => {
