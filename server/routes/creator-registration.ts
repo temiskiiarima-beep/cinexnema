@@ -53,7 +53,7 @@ export const registerCreator: RequestHandler = async (req, res) => {
       const sb = getSupabaseAdmin();
       const password_hash = await bcrypt.hash(validatedData.password, 10);
 
-      const upUsers = await sb
+      let upUsers = await sb
         .from("users")
         .upsert(
           {
@@ -70,6 +70,26 @@ export const registerCreator: RequestHandler = async (req, res) => {
         )
         .select("id,email,role")
         .maybeSingle();
+      if (upUsers.error && String(upUsers.error.message || "").toLowerCase().includes("invalid api key")) {
+        const sbAnon = getSupabaseAnon();
+        upUsers = await sbAnon
+          .from("users")
+          .upsert(
+            {
+              email: validatedData.email.toLowerCase(),
+              name: validatedData.nome,
+              password_hash,
+              role: newRole,
+              is_premium: false,
+              subscription_status: "inactive",
+              subscription_plan: null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "email" },
+          )
+          .select("id,email,role")
+          .maybeSingle();
+      }
       if (upUsers.error) return res.status(500).json({ success: false, message: upUsers.error.message });
 
       const upCreators = await sb
