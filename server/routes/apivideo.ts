@@ -17,8 +17,7 @@ const storage = multer.diskStorage({
   },
 });
 
-const MAX_UPLOAD_BYTES = Number(process.env.APIVIDEO_MAX_UPLOAD_BYTES || 10 * 1024 * 1024 * 1024);
-export const apivideoUpload = multer({ storage, limits: { fileSize: MAX_UPLOAD_BYTES } });
+export const apivideoUpload = multer({ storage });
 
 const API_BASE = process.env.API_VIDEO_BASE_URL || "https://ws.api.video";
 

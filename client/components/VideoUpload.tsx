@@ -61,7 +61,7 @@ const CATEGORIES = [
   { value: "geral", label: "Geral" },
 ];
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024 * 1024; // 2GB
+const NO_FILE_SIZE_LIMIT = true;
 const ALLOWED_TYPES = [
   "video/mp4",
   "video/quicktime",
@@ -115,9 +115,6 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
       return "Tipo de arquivo não suportado. Use MP4, MOV, AVI ou WebM.";
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      return "Arquivo muito grande. Máximo permitido: 2GB.";
-    }
 
     return null;
   };
@@ -445,7 +442,7 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
                       Formatos suportados: MP4, MOV, AVI, WebM
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Tamanho máximo: 2GB
+                      Sem limite de tamanho
                     </p>
                   </div>
                 </div>
