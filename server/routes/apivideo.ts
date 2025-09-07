@@ -24,7 +24,7 @@ const API_BASE = process.env.API_VIDEO_BASE_URL || "https://ws.api.video";
 
 async function exchangeApiKeyForToken(apiKey: string): Promise<string | null> {
   try {
-    const resp = await fetch(`${API_BASE}/auth/api-key`, {
+    const resp = await fetch(`https://ws.api.video/auth/api-key`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ apiKey }),
@@ -222,7 +222,7 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     const origin = (req.headers as any)?.origin || null;
     const bodyPayload: any = { ttl: ttlSec };
     if (origin) bodyPayload.cors = [origin];
-    const r = await fetch(`${API_BASE}/upload-tokens`, {
+    const r = await fetch(`https://ws.api.video/upload-tokens`, {
       method: "POST",
       headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify(bodyPayload),
@@ -231,7 +231,7 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || "Falha ao criar upload token" });
     const token = j?.token;
     if (!token) return res.status(500).json({ success: false, message: "Resposta inválida do api.video (upload token)" });
-    const uploadUrl = `${API_BASE}/upload?token=${encodeURIComponent(token)}`;
+    const uploadUrl = `https://ws.api.video/upload?token=${encodeURIComponent(token)}`;
     return res.json({ success: true, uploadUrl, token });
   } catch (e: any) {
     return res.status(500).json({ success: false, message: e?.message || "Erro interno" });
