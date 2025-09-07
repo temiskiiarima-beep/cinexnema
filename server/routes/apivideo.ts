@@ -218,9 +218,8 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     const access = await resolveApiVideoToken(userId);
     if (!access) return res.status(400).json({ success: false, message: "CONFIG_MISSING: API_VIDEO_API_KEY or users.apivideo_token" });
 
-    const API_WS_BASE = "https://ws.api.video";
     const ttlSec = Math.max(300, Math.min(24 * 3600, Number((req.body as any)?.ttl) || 3600));
-    const r = await fetch(`${API_WS_BASE}/upload-tokens`, {
+    const r = await fetch(`${API_BASE}/upload-tokens`, {
       method: "POST",
       headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({ ttl: ttlSec }),
@@ -229,7 +228,7 @@ export const getUploadToken: RequestHandler = async (req, res) => {
     if (!r.ok) return res.status(r.status).json({ success: false, message: j?.message || j?.error || "Falha ao criar upload token" });
     const token = j?.token;
     if (!token) return res.status(500).json({ success: false, message: "Resposta inválida do api.video (upload token)" });
-    const uploadUrl = `${API_WS_BASE}/upload?token=${encodeURIComponent(token)}`;
+    const uploadUrl = `${API_BASE}/upload?token=${encodeURIComponent(token)}`;
     return res.json({ success: true, uploadUrl, token });
   } catch (e: any) {
     return res.status(500).json({ success: false, message: e?.message || "Erro interno" });
