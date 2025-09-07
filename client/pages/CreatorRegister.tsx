@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import { User, Mail, Lock, Palette, Loader2, CheckCircle } from "lucide-react";
 
 export default function CreatorRegister() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -74,8 +76,44 @@ export default function CreatorRegister() {
         return;
       }
 
-      setSuccess("Cadastro enviado! Aguardando aprovação.");
-      setTimeout(() => navigate("/creator-portal"), 1200);
+      // Auto-login do criador imediatamente após cadastro
+      try {
+        const loginResp = await fetch("/api/auth/login-creator", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email.trim(), password: form.password }),
+        });
+        let loginData: any = {};
+        try { const t = await loginResp.clone().text(); loginData = t ? JSON.parse(t) : {}; } catch {}
+        if (loginResp.ok && loginData?.success && loginData?.token && loginData?.user) {
+          localStorage.setItem("xnema_token", loginData.token);
+          const transformedUser = {
+            id: loginData.user.id,
+            user_id: loginData.user.id,
+            email: loginData.user.email,
+            username: loginData.user.name || loginData.user.email.split("@")[0],
+            displayName: loginData.user.name || loginData.user.email.split("@")[0],
+            bio: loginData.user.creatorProfile?.bio || "",
+            subscriptionStatus: "inativo",
+            subscriptionStart: undefined,
+            subscriptionPlan: undefined,
+            name: loginData.user.name || loginData.user.email.split("@")[0],
+            assinante: false,
+            role: loginData.user.role || "creator",
+          } as any;
+          setUser(transformedUser);
+          localStorage.setItem("xnema_user", JSON.stringify(transformedUser));
+          setSuccess("Cadastro realizado! Redirecionando para o painel...");
+          setTimeout(() => navigate("/creator-portal"), 800);
+        } else {
+          // Se não logar, ainda assim ir ao painel; lá exigirá autenticação
+          setSuccess("Cadastro enviado! Redirecionando para o painel...");
+          setTimeout(() => navigate("/creator-portal"), 800);
+        }
+      } catch {
+        setSuccess("Cadastro enviado! Redirecionando para o painel...");
+        setTimeout(() => navigate("/creator-portal"), 800);
+      }
     } catch (e) {
       setError("Erro de conexão. Tente novamente.");
     } finally {
