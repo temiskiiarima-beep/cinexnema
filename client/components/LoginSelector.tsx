@@ -77,7 +77,7 @@ export function LoginSelector({
         {/* Creator Login */}
         <Card
           className="hover:shadow-lg transition-shadow cursor-pointer group"
-          onClick={() => navigate("/creator-login")}
+          onClick={() => navigate("/register/creator")}
         >
           <CardHeader>
             <div className="flex items-center gap-3">
@@ -106,7 +106,7 @@ export function LoginSelector({
               className="w-full bg-gradient-to-r from-xnema-orange to-xnema-purple hover:from-xnema-orange/90 hover:to-xnema-purple/90 text-black font-medium"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate("/creator-login");
+                navigate("/register/creator");
               }}
             >
               Entrar como Criador
