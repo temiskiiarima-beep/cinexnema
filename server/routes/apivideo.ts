@@ -111,6 +111,7 @@ export const createVideo: RequestHandler = async (req, res) => {
     }
 
     const videoId = data?.videoId || data?.video?.videoId;
+    const uploadUrl = data?.assets?.uploadUrl || data?.uploadUrl || data?.assets?.upload || data?.video?.assets?.uploadUrl || null;
     if (!videoId) return res.status(500).json({ success: false, message: "Resposta inválida da api.video" });
 
     // Create local content record (pending)
@@ -160,7 +161,7 @@ export const createVideo: RequestHandler = async (req, res) => {
       console.warn("Email notify skipped:", (e as any)?.message || e);
     }
 
-    res.json({ success: true, videoId, contentId: content._id });
+    res.json({ success: true, videoId, contentId: content._id, uploadUrl });
   } catch (e: any) {
     console.error("apivideo.create error:", e);
     res.status(500).json({ success: false, message: "Erro interno do servidor", error: e?.message || String(e) });
@@ -214,7 +215,7 @@ export const uploadSource: RequestHandler = async (req, res) => {
 export const getMyAnalytics: RequestHandler = async (req, res) => {
   try {
     const userId = (req as any).userId as string | undefined;
-    if (!userId) return res.status(401).json({ success: false, message: "Usuário não autenticado" });
+    if (!userId) return res.status(401).json({ success: false, message: "Usuário n��o autenticado" });
 
     // Resolve token (user-specific or env fallback)
     const token = await resolveApiVideoToken(userId);
